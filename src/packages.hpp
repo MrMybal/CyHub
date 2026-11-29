@@ -17,5 +17,6 @@ bool open_companion(const fs::path& root, const fs::path& directory,
                     const Project& project, const Installed& installed);
 fs::path download_release_file(const Project& project, const Release& release,
                               const fs::path& destination, const Cancellation& cancel);
-void launch_self_installer(const fs::path& installer, const Asset& asset);
+fs::path prepare_browser_extension(const Project& project, const Asset& asset, Browser browser,
+                                   const fs::path& root, const Cancellation& cancel);
 }

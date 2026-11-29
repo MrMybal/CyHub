@@ -98,7 +98,7 @@ void Dashboard::fetch_detail() {
             if (!status.checked && id != "cyhub") {
                 const auto* item = find_project(catalog_, id);
                 // Use the existing release check for package selection and stable/preview channels.
-                if (item && !checking_.load() && !inventory_.valid() && !history.empty())
+                if (item && !item->installer && !checking_.load() && !inventory_.valid() && !history.empty())
                     check_projects({*item});
             }
             content_.insert_or_assign(std::move(id), std::move(result));
@@ -151,7 +151,7 @@ void Dashboard::project_content(const Project& project) {
         }
         ImGui::EndTabItem();
     }
-    if (ImGui::BeginTabItem(cyui::trLabel("Releases").c_str())) {
+    if (!source_library(project) && ImGui::BeginTabItem(cyui::trLabel("Releases").c_str())) {
         visit("Open releases on GitHub", project.url() + "/releases");
         if (it == content_.end())
             empty();

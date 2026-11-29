@@ -1,0 +1,651 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/main/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "mrmybal.cy3dview",
+    "name": "Cy3DView",
+    "publisher": "Cyberalien",
+    "description": {
+      "en": "Native 3D viewer with PBR, conversion and plugin tools",
+      "fr": "Visionneuse 3D native avec PBR, conversion et outils par plugins"
+    },
+    "icon": "../assets/cy3dview.ico",
+    "license": "../LICENSE"
+  },
+  "source": {
+    "github": "MrMybal/Cy3DView"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "Cy3DView.exe"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "Cy3DView"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user"
+    ],
+    "default_scope": "user",
+    "default_dir": {
+      "user": "{programs}/Cy3DView-CyInstaller"
+    },
+    "allow_custom_dir": true,
+    "launch_after_install": true
+  },
+  "paths": {
+    "config": "{install_dir}/Cy3DView.ini",
+    "data": "{localappdata}/Cyberalien/Cy3DView/data",
+    "cache": "{localappdata}/Cyberalien/Cy3DView/cache",
+    "logs": "{localappdata}/Cyberalien/Cy3DView/logs",
+    "extra": [
+      {
+        "path": "{install_dir}/plugins",
+        "category": "user_files"
+      }
+    ]
+  },
+  "files": {
+    "mutable": [
+      "Cy3DView.ini"
+    ]
+  },
+  "options": [
+    {
+      "id": "desktop_shortcut",
+      "type": "bool",
+      "label": {
+        "en": "Desktop shortcut",
+        "fr": "Raccourci bureau"
+      },
+      "default": false
+    },
+    {
+      "id": "associate_files",
+      "type": "bool",
+      "label": {
+        "en": "Offer Cy3DView for model files",
+        "fr": "Proposer Cy3DView pour les modÃ¨les"
+      },
+      "default": false
+    },
+    {
+      "id": "runtime_os",
+      "type": "string",
+      "label": {
+        "en": "Platform",
+        "fr": "Plateforme"
+      },
+      "default": "{os}",
+      "modifiable": false,
+      "when": {
+        "any": []
+      }
+    }
+  ],
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "Cy3DView (CyInstaller)",
+        "target": "{install_dir}/Cy3DView.exe",
+        "when": {
+          "option": "runtime_os",
+          "equals": "win"
+        }
+      },
+      {
+        "location": "desktop",
+        "name": "Cy3DView (CyInstaller)",
+        "target": "{install_dir}/Cy3DView.exe",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "desktop_shortcut",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "location": "start_menu",
+        "name": "Cy3DView (CyInstaller)",
+        "target": "{install_dir}/Cy3DView",
+        "when": {
+          "option": "runtime_os",
+          "equals": "linux"
+        },
+        "icon": "{install_dir}/assets/cy3dview.png"
+      },
+      {
+        "location": "desktop",
+        "name": "Cy3DView (CyInstaller)",
+        "target": "{install_dir}/Cy3DView",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "desktop_shortcut",
+              "equals": true
+            }
+          ]
+        },
+        "icon": "{install_dir}/assets/cy3dview.png"
+      }
+    ],
+    "file_associations": [
+      {
+        "extension": ".glb",
+        "prog_id": "Cy3DView.CyInstaller.glb",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".gltf",
+        "prog_id": "Cy3DView.CyInstaller.gltf",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".fbx",
+        "prog_id": "Cy3DView.CyInstaller.fbx",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".obj",
+        "prog_id": "Cy3DView.CyInstaller.obj",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".stl",
+        "prog_id": "Cy3DView.CyInstaller.stl",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".ply",
+        "prog_id": "Cy3DView.CyInstaller.ply",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".blend",
+        "prog_id": "Cy3DView.CyInstaller.blend",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".usd",
+        "prog_id": "Cy3DView.CyInstaller.usd",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".usda",
+        "prog_id": "Cy3DView.CyInstaller.usda",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".usdc",
+        "prog_id": "Cy3DView.CyInstaller.usdc",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".usdz",
+        "prog_id": "Cy3DView.CyInstaller.usdz",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".splat",
+        "prog_id": "Cy3DView.CyInstaller.splat",
+        "description": "3D model",
+        "icon": "{install_dir}/Cy3DView.exe,0",
+        "command": "\"{install_dir}/Cy3DView.exe\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".glb",
+        "prog_id": "Cy3DView.CyInstaller.glb",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".gltf",
+        "prog_id": "Cy3DView.CyInstaller.gltf",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".fbx",
+        "prog_id": "Cy3DView.CyInstaller.fbx",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".obj",
+        "prog_id": "Cy3DView.CyInstaller.obj",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".stl",
+        "prog_id": "Cy3DView.CyInstaller.stl",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".ply",
+        "prog_id": "Cy3DView.CyInstaller.ply",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".blend",
+        "prog_id": "Cy3DView.CyInstaller.blend",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".usd",
+        "prog_id": "Cy3DView.CyInstaller.usd",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".usda",
+        "prog_id": "Cy3DView.CyInstaller.usda",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".usdc",
+        "prog_id": "Cy3DView.CyInstaller.usdc",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".usdz",
+        "prog_id": "Cy3DView.CyInstaller.usdz",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "extension": ".splat",
+        "prog_id": "Cy3DView.CyInstaller.splat",
+        "description": "3D model",
+        "icon": "{install_dir}/assets/cy3dview.png",
+        "command": "\"{install_dir}/Cy3DView\" \"%1\"",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "associate_files",
+              "equals": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "processes": {
+    "close_strategy": "ask",
+    "graceful_timeout_s": 45
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "stable",
+    "check_interval_hours": 24,
+    "auto_download": false,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "mode": "github"
+  },
+  "portable": {
+    "windows": true,
+    "linux": true,
+    "config": "UserData/config",
+    "data": "UserData/data",
+    "cache": "UserData/cache",
+    "logs": "UserData/logs",
+    "preserve": [
+      "Cy3DView.ini"
+    ]
+  },
+  "linux_packages": {
+    "run": true,
+    "deb": {
+      "enabled": true,
+      "package": "cy3dview",
+      "maintainer": "Cyberalien <9800352+MrMybal@users.noreply.github.com>",
+      "depends": "libc6 (>= 2.39), libstdc++6 (>= 13.1), libgcc-s1, libgl1, libx11-6, libcurl4t64",
+      "section": "graphics",
+      "apt": {
+        "enabled": false
+      }
+    }
+  }
+}

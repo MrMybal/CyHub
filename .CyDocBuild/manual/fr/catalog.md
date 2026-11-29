@@ -2,10 +2,12 @@
 id: catalog
 title: Catalogue
 description: Rechercher par nom, description ou catégorie et ajouter des projets.
-section: CyHub
+section: Guide utilisateur
 parent: overview
-order: 2
-sourceRevision: 3
+order: 3
+previous: installation
+next: updates#detect
+sourceRevision: 5
 ---
 
 ## Trouver un projet {#search}
@@ -15,6 +17,17 @@ Sélectionne **Projets** ou une catégorie et passe de la **Liste** aux **Cartes
 Ouvre une fiche pour lire la description GitHub complète, le README, voir le lien de vitrine et les captures disponibles, puis consulter les notes de version. **Applications VR** regroupe les outils de bureau. **Plugins Unreal** et **Plugins VR** proposent les téléchargements des publications ou les archives des sources.
 
 Choisis **Skills MCP** pour afficher les projets qui proposent un guide d’intégration. La fiche du projet permet de lire et de copier son guide. Voir [MCP et skills](doc:mcp).
+
+## Choisir une vue {#views}
+
+| Vue | Utilité |
+| --- | --- |
+| Projets ou une catégorie | Découvrir les projets, y compris ceux qui ne sont pas installés. |
+| Applications installées | Consulter les installations détectées et **Relancer la détection** après un changement. |
+| Mises à jour | Rechercher de nouvelles versions des projets installés. |
+| Skills MCP | Retrouver les guides d’intégration fournis. |
+
+L’action d’une fiche dépend du mode de distribution et de l’installation détectée. Une application avec manifeste vérifié utilise CyInstaller ; une bibliothèque ou un SDK utilise Git. Un lien vers un dépôt ne garantit pas la présence d’un paquet installable. Voir les [parcours d’installation](doc:updates#workflow).
 
 ## Ajouter un projet {#customize}
 

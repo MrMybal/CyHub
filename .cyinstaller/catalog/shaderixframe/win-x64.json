@@ -1,0 +1,138 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/main/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "mrmybal.shaderixframe",
+    "name": "ShaderixFrame",
+    "file_name": "ShaderixFrame",
+    "publisher": "CyberAlien",
+    "description": {
+      "en": "Native video editing, compositing, grading and audio",
+      "fr": "Montage vidÃ©o, composition, Ã©talonnage et audio natifs"
+    },
+    "homepage": "https://github.com/MrMybal/ShaderixFrame",
+    "license": "assets/LICENSE.txt"
+  },
+  "source": {
+    "github": "MrMybal/ShaderixFrame"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "min_os": "10.0.17763",
+      "main_executable": "ShaderixFrame.exe"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "ShaderixFrame"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user"
+    ],
+    "default_scope": "user",
+    "default_dir": "{programs}/ShaderixFrame-CyInstaller",
+    "allow_custom_dir": true,
+    "launch_after_install": true
+  },
+  "paths": {
+    "config": "{localappdata}/ShaderixFrame",
+    "data": "{localappdata}/ShaderixFrame/data",
+    "cache": "{localappdata}/ShaderixFrame/cache",
+    "logs": "{localappdata}/ShaderixFrame/logs",
+    "extra": [
+      {
+        "path": "{appdata}/ShaderixFrame",
+        "category": "config"
+      },
+      {
+        "path": "{localappdata}/ShaderixFrame",
+        "category": "data"
+      },
+      {
+        "path": "{cache_home}/ShaderixFrame",
+        "category": "cache"
+      },
+      {
+        "path": "{state_home}/ShaderixFrame/logs",
+        "category": "logs"
+      }
+    ]
+  },
+  "files": {
+    "mutable": []
+  },
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "{app.name}",
+        "target": "{install_dir}/{app.main_executable}"
+      },
+      {
+        "location": "desktop",
+        "name": "{app.name}",
+        "target": "{install_dir}/{app.main_executable}",
+        "option": "desktop_shortcut"
+      }
+    ]
+  },
+  "processes": {
+    "close_strategy": "graceful",
+    "graceful_timeout_s": 120
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "beta",
+    "check_interval_hours": 24,
+    "auto_download": false,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "mode": "github"
+  },
+  "portable": {
+    "windows": true,
+    "linux": true,
+    "config": "UserData/config",
+    "data": "UserData/data",
+    "cache": "UserData/cache",
+    "logs": "UserData/logs",
+    "preserve": [
+      "Projects",
+      "projects",
+      "Media",
+      "media",
+      "recovery",
+      "Assistant",
+      "workspace.ini",
+      "workspace-panels.json",
+      "ui-preferences.json",
+      "keymap.json",
+      "audio-output.json",
+      "recent-projects.json"
+    ]
+  },
+  "linux_packages": {
+    "run": true,
+    "deb": {
+      "enabled": true,
+      "package": "shaderixframe",
+      "maintainer": "Cyberalien",
+      "section": "video",
+      "depends": "libc6 (>= 2.39), libcurl4 | libcurl4t64, libvulkan1, fonts-dejavu-core, xdg-utils",
+      "apt": {
+        "enabled": false
+      }
+    }
+  }
+}

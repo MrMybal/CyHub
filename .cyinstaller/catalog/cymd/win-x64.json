@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "app": {
+    "id": "fr.cyberalien.cymd",
+    "name": "CyMD",
+    "publisher": "Cyberalien",
+    "description": {
+      "en": "Markdown editor and reader",
+      "fr": "Éditeur et lecteur Markdown"
+    },
+    "homepage": "https://mrmybal.github.io/CyMD/",
+    "icon": "assets/icon.ico",
+    "license": "assets/LICENSE.txt"
+  },
+  "source": {
+    "github": "MrMybal/CyMD"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyMD.exe"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "cymd"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user",
+      "machine"
+    ],
+    "default_scope": "user",
+    "default_dir": {
+      "user": "{programs}/CyMD-CyInstaller",
+      "machine": "{programfiles}/CyMD-CyInstaller"
+    },
+    "allow_custom_dir": true
+  },
+  "paths": {
+    "config": "{appdata}/cymd",
+    "data": "{appdata}/cymd",
+    "cache": "{localappdata}/CyMD-CyInstaller/cache",
+    "logs": "{localappdata}/CyMD-CyInstaller/logs"
+  },
+  "files": {
+    "mutable": []
+  },
+  "processes": {
+    "close_strategy": "graceful",
+    "graceful_timeout_s": 120
+  },
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "CyMD",
+        "target": "{install_dir}/{app.main_executable}"
+      },
+      {
+        "location": "desktop",
+        "name": "CyMD",
+        "target": "{install_dir}/{app.main_executable}",
+        "option": "desktop_shortcut"
+      }
+    ],
+    "file_associations": [
+      {
+        "extension": ".cymd",
+        "prog_id": "CyMD.Document",
+        "description": "Document CyMD",
+        "icon": "{install_dir}/resources/cymd.ico",
+        "command": "\"{install_dir}/{app.main_executable}\" \"%1\""
+      },
+      {
+        "extension": ".md",
+        "prog_id": "CyMD.Markdown",
+        "description": "Markdown",
+        "icon": "{install_dir}/resources/cymd.ico",
+        "command": "\"{install_dir}/{app.main_executable}\" \"%1\""
+      },
+      {
+        "extension": ".markdown",
+        "prog_id": "CyMD.MarkdownLong",
+        "description": "Markdown",
+        "icon": "{install_dir}/resources/cymd.ico",
+        "command": "\"{install_dir}/{app.main_executable}\" \"%1\""
+      }
+    ]
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "stable",
+    "check_interval_hours": 24,
+    "auto_download": false,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "mode": "github"
+  },
+  "portable": {
+    "windows": true,
+    "linux": true,
+    "config": "UserData/config",
+    "data": "UserData/data",
+    "cache": "UserData/cache",
+    "logs": "UserData/logs",
+    "preserve": [
+      "UserData"
+    ]
+  },
+  "linux_packages": {
+    "run": true,
+    "deb": {
+      "enabled": true,
+      "package": "cymd",
+      "maintainer": "Cyberalien <9800352+MrMybal@users.noreply.github.com>",
+      "depends": "libc6 (>= 2.35), libgtk-3-0 | libgtk-3-0t64, libnss3, libasound2 | libasound2t64, libgbm1, libxss1, libxtst6, libatk-bridge2.0-0 | libatk-bridge2.0-0t64, libcurl4 | libcurl4t64, ca-certificates",
+      "section": "editors"
+    }
+  }
+}

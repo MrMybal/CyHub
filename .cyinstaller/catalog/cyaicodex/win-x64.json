@@ -1,0 +1,246 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/main/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "mrmybal.cyaicodex",
+    "name": "CyAICodex",
+    "file_name": "CyAICodex",
+    "publisher": "Cyberalien",
+    "description": {
+      "en": "A local shared Skills library and MCP server for your AI clients.",
+      "fr": "Une bibliothèque locale de Skills et un serveur MCP partagés entre vos IA."
+    },
+    "homepage": "https://github.com/MrMybal/CyAICodex",
+    "icon": "assets/icon.ico",
+    "license": "assets/LICENSE.txt"
+  },
+  "source": {
+    "github": "MrMybal/CyAICodex"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "min_os": "10.0.17763",
+      "main_executable": "CyAICodex.exe"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyAICodex"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user"
+    ],
+    "default_scope": "user",
+    "default_dir": {
+      "user": "{programs}/CyAICodex-CyInstaller"
+    },
+    "allow_custom_dir": true,
+    "launch_after_install": true
+  },
+  "paths": {
+    "config": "{localappdata}/CyAICodex/config",
+    "data": "{localappdata}/CyAICodex/data",
+    "cache": "{localappdata}/CyAICodex/cache",
+    "logs": "{localappdata}/CyAICodex/logs"
+  },
+  "files": {
+    "mutable": []
+  },
+  "options": [
+    {
+      "id": "desktop_shortcut",
+      "type": "bool",
+      "label": {
+        "en": "Desktop shortcut",
+        "fr": "Raccourci sur le bureau"
+      },
+      "default": false
+    },
+    {
+      "id": "start_with_windows",
+      "type": "bool",
+      "label": {
+        "en": "Start at login",
+        "fr": "Démarrer à l’ouverture de session"
+      },
+      "default": false
+    },
+    {
+      "id": "startup_arguments",
+      "type": "string",
+      "page": "advanced",
+      "label": {
+        "en": "Startup arguments",
+        "fr": "Arguments de démarrage"
+      },
+      "description": {
+        "en": "The app preserves its current port and library folder when changing login startup.",
+        "fr": "L’application conserve son port et sa bibliothèque lors du réglage du démarrage de session."
+      },
+      "default": "--no-open",
+      "max_length": 32767
+    },
+    {
+      "id": "runtime_os",
+      "type": "string",
+      "label": {
+        "en": "Platform",
+        "fr": "Plateforme"
+      },
+      "default": "{os}",
+      "modifiable": false,
+      "when": {
+        "option": "runtime_os",
+        "equals": "not-displayed"
+      }
+    }
+  ],
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "{app.name}",
+        "target": "{install_dir}/CyAICodex.exe",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            }
+          ]
+        }
+      },
+      {
+        "location": "desktop",
+        "name": "{app.name}",
+        "target": "{install_dir}/CyAICodex.exe",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "desktop_shortcut",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "location": "startup",
+        "name": "{app.name}",
+        "target": "{install_dir}/CyAICodex.exe",
+        "args": "{options.startup_arguments}",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "win"
+            },
+            {
+              "option": "start_with_windows",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "location": "start_menu",
+        "name": "{app.name}",
+        "target": "{install_dir}/CyAICodex",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            }
+          ]
+        }
+      },
+      {
+        "location": "desktop",
+        "name": "{app.name}",
+        "target": "{install_dir}/CyAICodex",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "desktop_shortcut",
+              "equals": true
+            }
+          ]
+        }
+      },
+      {
+        "location": "startup",
+        "name": "{app.name}",
+        "target": "{install_dir}/CyAICodex",
+        "args": "{options.startup_arguments}",
+        "when": {
+          "all": [
+            {
+              "option": "runtime_os",
+              "equals": "linux"
+            },
+            {
+              "option": "start_with_windows",
+              "equals": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "processes": {
+    "close_strategy": "graceful",
+    "graceful_timeout_s": 30
+  },
+  "hooks": {
+    "post_install": {
+      "run": "{install_dir}/_hooks/finish-install-{os}.cmd",
+      "args": [],
+      "timeout_s": 90,
+      "on_failure": "rollback"
+    },
+    "post_update": {
+      "run": "{install_dir}/_hooks/finish-install-{os}.cmd",
+      "args": [],
+      "timeout_s": 90,
+      "on_failure": "rollback"
+    }
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "stable",
+    "check_interval_hours": 6,
+    "auto_download": false,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "publisher_key": "ed25519:hSpN3bTpXzvZrdOSMatwbw/f56XADIwXs2k7PohbWyQ="
+  },
+  "option_pages": [
+    {
+      "id": "advanced",
+      "title": {
+        "en": "Advanced startup",
+        "fr": "Démarrage avancé"
+      },
+      "collapsed": true
+    }
+  ]
+}

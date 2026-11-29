@@ -1,0 +1,107 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/main/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "mrmybal.cyhub",
+    "name": "CyHub",
+    "publisher": "CyberAlien",
+    "description": {
+      "en": "Catalog and update manager for Cy applications, libraries and MCP skills.",
+      "fr": "Catalogue et gestionnaire de mises Ã  jour pour les applications, bibliothÃ¨ques et skills MCP Cy."
+    },
+    "icon": "assets/cyhub.ico",
+    "license": "assets/LICENSE.txt"
+  },
+  "source": {
+    "github": "MrMybal/CyHub"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "min_os": "10.0",
+      "main_executable": "CyHub.exe"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyHub"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user",
+      "machine"
+    ],
+    "default_scope": "user",
+    "default_dir": {
+      "user": "{programs}/CyHub-CyInstaller",
+      "machine": "{programfiles}/CyHub-CyInstaller"
+    },
+    "allow_custom_dir": true,
+    "launch_after_install": false
+  },
+  "paths": {
+    "config": "{appdata}/CyHub/CyHub",
+    "data": "{localappdata}/CyHub",
+    "cache": "{localappdata}/CyHub/cache",
+    "logs": "{localappdata}/CyHub/logs",
+    "extra": [
+      {
+        "path": "{localappdata}/CyHub/CyHub",
+        "category": "config"
+      }
+    ]
+  },
+  "files": {
+    "mutable": []
+  },
+  "processes": {
+    "close_strategy": "graceful"
+  },
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "CyHub",
+        "target": "{install_dir}/{app.main_executable}"
+      }
+    ]
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "check_interval_hours": 1,
+    "confirm_startup": true,
+    "default_channel": "beta"
+  },
+  "signing": {
+    "mode": "github"
+  },
+  "portable": {
+    "windows": true,
+    "linux": true,
+    "config": "UserData/config",
+    "data": "UserData/data",
+    "cache": "UserData/cache",
+    "logs": "UserData/logs",
+    "preserve": []
+  },
+  "linux_packages": {
+    "run": true,
+    "deb": {
+      "enabled": true,
+      "package": "cyhub",
+      "maintainer": "CyberAlien",
+      "depends": "libc6 (>= 2.39), libcurl4t64 | libcurl4, libx11-6, libxext6, libxrandr2, libxcursor1, libxi6, libxfixes3, libxss1, libwayland-client0, libxkbcommon0",
+      "section": "utils",
+      "apt": {
+        "enabled": false
+      }
+    }
+  }
+}

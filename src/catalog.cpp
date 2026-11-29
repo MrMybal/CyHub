@@ -123,7 +123,20 @@ Catalog load_catalog(const fs::path& file) {
                 !portable_path(project.repo.substr(slash + 1)))
                 throw std::runtime_error("Invalid GitHub repository: " + project.repo);
         }
-        if (entry.contains("windowsX64")) {
+        if (entry.contains("cyInstaller")) {
+            const auto& spec = entry.at("cyInstaller");
+            Installer installer{spec.at("id"), spec.at("platforms")};
+            if (project.repo.empty() || source_library(project) || download_only(project) ||
+                installer.app_id.size() > 64 || !token(installer.app_id, ".-") ||
+                installer.app_id != fold(installer.app_id) || installer.platforms.empty() ||
+                !std::ranges::all_of(installer.platforms, [](const std::string& target) {
+                    return target == "win-x64" || target == "win-arm64" || target == "win-x86" ||
+                           target == "linux-x64" || target == "linux-arm64";
+                }))
+                throw std::runtime_error("Invalid CyInstaller configuration: " + project.id);
+            project.installer = std::move(installer);
+        }
+        if (entry.contains("windowsX64") && !source_library(project)) {
             const auto& spec = entry.at("windowsX64");
             Package p{spec.at("asset"), spec.at("entry")};
             const auto zip = p.asset.ends_with(".zip");
@@ -136,6 +149,17 @@ Catalog load_catalog(const fs::path& file) {
                 (exe && p.entry.find('/') != std::string::npos))
                 throw std::runtime_error("Invalid Windows package: " + project.id);
             project.windows_x64 = std::move(p);
+        }
+        if (entry.contains("browserExtension")) {
+            const auto& spec = entry.at("browserExtension");
+            BrowserPackages packages{spec.at("chromium"), spec.at("firefox")};
+            if (project.repo.empty() || project.windows_x64 ||
+                !token(packages.chromium, "-_.{}") || !portable_path(packages.chromium) ||
+                !packages.chromium.ends_with(".zip") ||
+                !token(packages.firefox, "-_.{}") || !portable_path(packages.firefox) ||
+                !packages.firefox.ends_with(".xpi"))
+                throw std::runtime_error("Invalid browser extension package: " + project.id);
+            project.browser_extension = std::move(packages);
         }
         result.push_back(std::move(project));
     }
@@ -177,6 +201,10 @@ std::string_view category_for(std::string_view category, std::string_view langua
 
 bool download_only(const Project& project) {
     return project.category == "Plugins Unreal" || project.category == "Plugins VR";
+}
+
+bool source_library(const Project& project) {
+    return project.category == "Bibliothèques et SDK";
 }
 
 bool matches(const Project& project, std::string_view query) {

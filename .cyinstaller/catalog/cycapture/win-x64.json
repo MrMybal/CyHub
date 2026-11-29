@@ -1,0 +1,124 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/main/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "mrmybal.cycapture",
+    "name": "CyCapture",
+    "file_name": "CyCapture",
+    "publisher": "CyberAlien",
+    "description": {
+      "en": "Windows capture and annotation tools.",
+      "fr": "Outils de capture et d’annotation pour Windows."
+    },
+    "icon": "assets/CyCapture.ico",
+    "license": "assets/LICENSE.txt"
+  },
+  "source": {
+    "github": "MrMybal/CyCapture"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyCapture.exe"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user",
+      "machine"
+    ],
+    "default_scope": "user",
+    "allow_custom_dir": true,
+    "default_dir": {
+      "user": "{programs}/CyCapture-CyInstaller",
+      "machine": "{programfiles}/CyCapture-CyInstaller"
+    }
+  },
+  "paths": {
+    "config": "{localappdata}/CyCapture",
+    "data": "{localappdata}/CyCapture"
+  },
+  "files": {
+    "mutable": []
+  },
+  "components": [
+    {
+      "id": "core",
+      "label": {
+        "en": "CyCapture",
+        "fr": "CyCapture"
+      },
+      "required": true,
+      "default": true,
+      "files": [
+        "CyCapture.exe"
+      ]
+    },
+    {
+      "id": "cyannota",
+      "label": {
+        "en": "CyAnnota editing plugin",
+        "fr": "Plugin d’édition CyAnnota"
+      },
+      "description": {
+        "en": "Open captures for editing in CyAnnota.",
+        "fr": "Ouvrir les captures dans CyAnnota pour les retoucher."
+      },
+      "required": false,
+      "default": true,
+      "files": [
+        "Plugins/CyAnnota/**"
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "id": "webview2",
+      "required": false,
+      "reason": {
+        "en": "Used by the web search tools.",
+        "fr": "Utilisé par les outils de recherche web."
+      }
+    }
+  ],
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "{app.name}",
+        "target": "{install_dir}/CyCapture.exe",
+        "args": "--settings"
+      },
+      {
+        "location": "desktop",
+        "name": "{app.name}",
+        "target": "{install_dir}/CyCapture.exe",
+        "args": "--settings",
+        "when": {
+          "option": "desktop_shortcut",
+          "equals": true
+        }
+      }
+    ]
+  },
+  "processes": {
+    "close_strategy": "graceful",
+    "graceful_timeout_s": 25
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "stable",
+    "check_interval_hours": 24,
+    "auto_download": false,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "publisher_key": "ed25519:IuGs8PlCO5OSSo/aFOdcVGVj2q3K+W+qozT7YcPjn3w="
+  }
+}

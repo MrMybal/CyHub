@@ -2,10 +2,12 @@
 id: catalog
 title: Catalog
 description: Find projects by name, description, or category and add your own entries.
-section: CyHub
+section: User guide
 parent: overview
-order: 2
-revision: 3
+order: 3
+previous: installation
+next: updates#detect
+revision: 5
 ---
 
 ## Find a project {#search}
@@ -15,6 +17,17 @@ Choose **Projects** or a category, and switch between **List** and **Cards** in 
 Select a project to see its complete GitHub description, README, showcase link and available screenshots, and release notes. **VR applications** lists desktop tools. **Unreal plug-ins** and **VR plug-ins** offer release downloads or source archives.
 
 Choose **MCP Skills** to see projects with an integration guide. Each guide can be opened or copied from the project panel. See [MCP and skills](doc:mcp).
+
+## Pick a view {#views}
+
+| View | Use it to… |
+| --- | --- |
+| Projects or a category | Discover projects, including those not installed. |
+| Installed apps | Review detected installations and use **Scan again** after a change. |
+| Updates | Check installed projects for newer versions. |
+| MCP Skills | Find bundled integration guides. |
+
+The action shown on a project depends on its distribution and detected installation. An application with a verified manifest uses CyInstaller; a library or SDK uses Git. A repository link alone does not mean an installable package exists. See [installation workflows](doc:updates#workflow).
 
 ## Add a project {#customize}
 

@@ -1,4 +1,5 @@
 #include "installed_apps.hpp"
+#include "cyinstaller.hpp"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -36,6 +37,8 @@ struct ProductNames {
 
     explicit ProductNames(const Catalog& catalog) {
         for (const auto& project : catalog) {
+            if (project.browser_extension || source_library(project))
+                continue;
             const auto name = product_key(project.name);
             names.emplace(name, project.id);
             add_executable(fs::u8path(project.name + ".exe"), project.id);
@@ -303,3 +306,11 @@ bool supports_installation_detection() { return false; }
 InstallationInventory detect_installations(const Catalog&, const Cancellation&) { return {}; }
 }
 #endif
+
+namespace cyhub {
+InstallationInventory catalog_installations(const Catalog& catalog, const Cancellation& cancel) {
+    auto managed = cyinstaller::inventory(catalog, cancel);
+    managed.merge(detect_installations(catalog, cancel));
+    return managed;
+}
+}

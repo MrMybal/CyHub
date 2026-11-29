@@ -1,0 +1,120 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/410d520f2f7298f61f8046b27d1e7ce0f338a37a/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "mrmybal.cycodereader",
+    "name": "CyCodeReader",
+    "file_name": "CyCodeReader",
+    "publisher": "Cyberalien",
+    "description": {
+      "en": "Native code and text editor",
+      "fr": "Éditeur natif de code et de texte"
+    },
+    "homepage": "https://github.com/MrMybal/CyCodeReader",
+    "icon": "assets/CyCodeReader.ico",
+    "license": "assets/LICENSE.txt"
+  },
+  "source": {
+    "github": "MrMybal/CyCodeReader"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "min_os": "10.0",
+      "main_executable": "CyCodeReader.exe"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyCodeReader",
+      "min_os": "Ubuntu 24.04 x64 / glibc 2.39"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user"
+    ],
+    "default_scope": "user",
+    "default_dir": {
+      "user": "{programs}/CyCodeReader-CyInstaller"
+    },
+    "allow_custom_dir": true,
+    "launch_after_install": true
+  },
+  "paths": {
+    "config": "{localappdata}/CyCodeReader/reader",
+    "data": "{localappdata}/CyCodeReader/automation",
+    "cache": "{localappdata}/CyCodeReader/updates",
+    "logs": "{localappdata}/CyCodeReader/reports"
+  },
+  "files": {
+    "mutable": []
+  },
+  "options": [
+    {
+      "id": "desktop_shortcut",
+      "type": "bool",
+      "label": {
+        "en": "Desktop shortcut",
+        "fr": "Raccourci sur le bureau"
+      },
+      "default": false
+    }
+  ],
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "CyCodeReader (CyInstaller)",
+        "target": "{install_dir}/{app.main_executable}"
+      },
+      {
+        "location": "desktop",
+        "name": "CyCodeReader (CyInstaller)",
+        "target": "{install_dir}/{app.main_executable}",
+        "option": "desktop_shortcut"
+      }
+    ]
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "stable",
+    "check_interval_hours": 24,
+    "auto_download": false,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "mode": "github"
+  },
+  "portable": {
+    "windows": true,
+    "linux": true,
+    "config": "data/reader",
+    "data": "data/automation",
+    "cache": "data/updates",
+    "logs": "data/reports",
+    "preserve": [
+      "data"
+    ]
+  },
+  "linux_packages": {
+    "run": true,
+    "deb": {
+      "enabled": true,
+      "package": "cycodereader",
+      "maintainer": "Cyberalien <9800352+MrMybal@users.noreply.github.com>",
+      "section": "editors",
+      "depends": "libc6 (>= 2.39), libstdc++6 (>= 13.1), libgcc-s1, libcurl4t64, ca-certificates, libgl1, libopengl0, libx11-6, libxext6, libxrandr2, libxcursor1, libxi6, libxfixes3, libxkbcommon0",
+      "apt": {
+        "enabled": false
+      }
+    }
+  }
+}

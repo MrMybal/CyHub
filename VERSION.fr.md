@@ -1,30 +1,23 @@
-# CyHub 0.4.0
+# CyHub 0.4.2
 
 [English](VERSION.md) · [README](README.fr.md)
 
-**Statut** en développement.
+**Statut :** En développement. Préversion Windows x64 et Linux x64.
 
-[Préversion Windows x64](https://github.com/MrMybal/CyHub/releases)
+[Téléchargements](https://github.com/MrMybal/CyHub/releases/tag/v0.4.2)
 
-## Inclus
+## Changements
 
-- CyModelHub recommandé dans la barre d’actions et le catalogue, avec un guide MCP pour partager les modèles IA locaux.
-- Installateur Windows, mises à jour vérifiées de CyHub depuis GitHub, vues Liste et Cartes, installation par lot et fiches projet enrichies.
-- Logo CyHub dans la fenêtre, le catalogue et l’icône de l’exécutable Windows, ainsi que dans les deux README.
-- Détection automatique des installations Windows au démarrage, avec la vue Applications installées et la recherche de mises à jour GitHub pour les versions connues.
-- État, version et source des installations dans le catalogue MCP.
-- Carte CyMCPHub recommandée avec installation hors ligne de la version 0.3.0, mises à jour par compte et pont MCP pour les skills inclus.
+- CyInstaller 0.1.0 en mode GitHub explicite : dépôt public, HTTPS et empreintes SHA-256, sans signature ni clé d’éditeur.
+- Setup Windows hors ligne et archive portable complète ; `.run`, `.deb` local et archive portable complète Linux. Les payloads portables et moteurs correspondants accompagnent la release.
+- Les réglages, téléchargements et copies de sources portables restent sous `UserData` dans chaque copie. Son updater local fonctionne après déplacement du dossier complet et préserve les données pendant les mises à jour et retours arrière.
+- Instances portables Windows et réglages installés séparés ; les copies portables n’enregistrent pas de lancement à l’ouverture de session.
+- Catalogue de 62 projets, dont 24 déclarations d’applications CyInstaller ; manifeste CyMCPHub 0.3.5 et paquets Windows/Linux actualisés.
+- Manuel bilingue CyDoc 0.2.0, tutoriel du premier projet, dépannage, schéma MCP et graphe des parcours d’installation.
+- MCP local HTTP/stdio, zone de notification Windows et ancien service de paquets conservés.
 
-- Catalogue CyUI avec recherche pour les applications, bibliothèques, SDK et extensions.
-- Icônes des projets lorsqu’elles sont disponibles.
-- Interface de bureau en anglais par défaut, avec préférence de langue anglais ou français mémorisée.
-- Vérification des publications GitHub, installation de paquets vérifiés et service de mise à jour Windows x64.
-- Outils stdio via CyMCPSDK et skills fournis pour les projets.
-- Manuel CyDoc hors ligne en français et en anglais, accessible par **Aide** ou **F1**.
+## Migration et limites
 
-## Limites actuelles
+Une ancienne installation Ed25519/racine refuse un retour ordinaire au mode GitHub. Sauvegarde les données, désinstalle l’ancienne installation en conservant configuration/données, puis utilise le nouveau setup hors ligne. Voir le [guide complet](Documentation/Documentation.html#/fr/installation/github-mode). Les anciens ZIP portables non gérés nécessitent une nouvelle extraction portable et le transfert explicite des réglages/données souhaités.
 
-- L’installation gérée couvre certains paquets Windows x64 et les installations créées par CyHub.
-- La détection Windows couvre les applications enregistrées, les raccourcis du menu Démarrer et du Bureau, ainsi que les dossiers d’installation courants. Les applications portables rangées ailleurs apparaissent si elles disposent d’un raccourci ou d’une entrée correspondante.
-- La vérification respecte les limites de l’API GitHub. Les dépôts privés nécessitent un `GH_TOKEN` existant qui donne accès à leurs publications. Pour une application installée en dehors de CyHub, la mise à jour passe par la publication de l’éditeur.
-- Le bureau partage ses composants SDL3 et MCP entre plateformes. Les builds, les paquets et l’intégration de la mise à jour restent à valider sous Linux et macOS.
+Les contrôles en ligne exigent des assets publics et respectent les limites GitHub. La détection des installations Windows et l’ancien service restent propres à Windows. Le `.deb` utilise APT sur un paquet local vérifié ; aucun dépôt APT éditeur n’est configuré. Les builds ciblent Windows x64 et Linux x64 compatible Ubuntu 24.04 ; macOS et ARM ne sont pas distribués.

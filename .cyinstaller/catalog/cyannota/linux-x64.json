@@ -1,0 +1,120 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/main/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "com.cyberalien.cyannota",
+    "name": "CyAnnota",
+    "publisher": "CyberAlien",
+    "description": {
+      "en": "Annotate images, videos and 3D models locally",
+      "fr": "Annotez des images, vidéos et modèles 3D localement"
+    },
+    "homepage": "https://mrmybal.github.io/CyAnnota/",
+    "license": "../LICENSE"
+  },
+  "source": {
+    "github": "MrMybal/CyAnnota"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyAnnota.exe"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "cyannota"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user",
+      "machine"
+    ],
+    "default_scope": "user",
+    "default_dir": {
+      "user": "{programs}/CyAnnota-CyInstaller",
+      "machine": "{programfiles}/CyAnnota-CyInstaller"
+    },
+    "allow_custom_dir": true,
+    "launch_after_install": true
+  },
+  "paths": {
+    "config": "{appdata}/cyannota-desktop",
+    "data": "{appdata}/cyannota-desktop"
+  },
+  "files": {
+    "mutable": []
+  },
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "CyAnnota",
+        "target": "{install_dir}/{app.main_executable}"
+      },
+      {
+        "location": "desktop",
+        "name": "CyAnnota",
+        "target": "{install_dir}/{app.main_executable}",
+        "option": "desktop_shortcut"
+      }
+    ],
+    "file_associations": [
+      {
+        "extension": ".cyannota",
+        "prog_id": "CyAnnota.Project",
+        "description": "CyAnnota project",
+        "icon": "{install_dir}/resources/cyannota-logo.png",
+        "command": "\"{install_dir}/{app.main_executable}\" \"%1\""
+      }
+    ],
+    "url_protocols": [
+      {
+        "scheme": "cyannota",
+        "description": "Open a CyAnnota project",
+        "command": "\"{install_dir}/{app.main_executable}\" \"%1\""
+      }
+    ]
+  },
+  "processes": {
+    "close_strategy": "graceful",
+    "graceful_timeout_s": 45
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "beta",
+    "check_interval_hours": 24,
+    "auto_download": false,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "mode": "github"
+  },
+  "portable": {
+    "windows": true,
+    "linux": true,
+    "config": "UserData/config",
+    "data": "UserData/data",
+    "cache": "UserData/cache",
+    "logs": "UserData/logs",
+    "preserve": []
+  },
+  "linux_packages": {
+    "run": true,
+    "deb": {
+      "enabled": true,
+      "package": "cyannota",
+      "maintainer": "CyberAlien",
+      "depends": "libc6 (>= 2.28), libcurl4 | libcurl4t64, xdg-utils",
+      "section": "graphics"
+    }
+  }
+}

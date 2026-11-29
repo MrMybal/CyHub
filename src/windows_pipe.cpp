@@ -82,6 +82,8 @@ std::string read_message(HANDLE pipe, HANDLE stop, DWORD capacity = max_message)
 }
 
 bool updater_running() {
+    if (portable_paths(executable_directory()))
+        return false;
     return supports_packages() && service_pid() != 0;
 }
 

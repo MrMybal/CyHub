@@ -1,6 +1,8 @@
 #include "dashboard.hpp"
 #include "companion.hpp"
+#include "cyinstaller.hpp"
 #include "localization.hpp"
+#include "mcp_service.hpp"
 #ifdef _WIN32
 #include "packages.hpp"
 #endif
@@ -63,10 +65,12 @@ void SDLCALL download_folder_selected(void* userdata, const char* const* paths, 
 }
 }
 
-Dashboard::Dashboard(SDL_Renderer* renderer, fs::path preferences)
+Dashboard::Dashboard(SDL_Renderer* renderer, fs::path preferences, bool tray_supported, bool enable_mcp)
     : catalog_(load_catalog(executable_directory() / "catalog.json")), root_(managed_root()),
       preferences_(std::move(preferences)), companions_(companion_root()), user_projects_(user_projects_root()),
-      options_(load_preferences(preferences_)), renderer_(renderer) {
+      options_(load_preferences(preferences_)), renderer_(renderer), tray_supported_(tray_supported) {
+    if (portable_paths(executable_directory()))
+        options_.start_with_windows = false;
     status_.try_emplace("cyhub");
     status_.at("cyhub").detected = DetectedInstallation{std::string(app_version()), InstallationSource::executable};
     std::ranges::copy(options_.download_directory.substr(0, download_input_.size() - 1), download_input_.begin());
@@ -84,7 +88,7 @@ Dashboard::Dashboard(SDL_Renderer* renderer, fs::path preferences)
             }
         }
     }
-    if (const auto* companion = find_project(catalog_, "cymcphub"); companion && is_companion(*companion)) {
+    if (const auto* companion = find_project(catalog_, "cymcphub"); companion && !companion->installer) {
         auto& status = status_.at(companion->id);
         try {
             status.bundle = bundled_companion(executable_directory());
@@ -93,7 +97,23 @@ Dashboard::Dashboard(SDL_Renderer* renderer, fs::path preferences)
         }
     }
     refresh_state();
-    scan_installations(false, options_.check_on_start);
+    if (enable_mcp) {
+        try {
+            mcp_ = std::make_unique<McpService>(executable_directory(), options_.mcp_profile);
+            mcp_->start_http();
+        } catch (const std::exception&) {
+            mcp_.reset();
+            cyui::notify(cyui::tr("Could not start the local MCP server.").c_str(), cyui::Tone::warning);
+        }
+    }
+    cyinstaller_managed_ = enable_mcp && cyinstaller::installed();
+    if (cyinstaller_managed_) {
+        startup_confirmation_ = std::async(std::launch::async, [cancel = cancel_] {
+            cyinstaller::confirm_startup(cancel);
+        });
+    } else {
+        scan_installations(false, options_.check_on_start);
+    }
 }
 
 Dashboard::~Dashboard() {
@@ -105,6 +125,12 @@ void Dashboard::refresh_state() {
     for (const auto& project : catalog_) {
         auto& status = status_.at(project.id);
         try {
+            if (source_library(project)) {
+                status.cloned = has_source_checkout(source_checkout(project));
+                if (!status.cloned)
+                    status.source = {};
+                continue;
+            }
             const auto& directory = is_companion(project) ? companions_ : root_;
             status.installed = installed_version(directory, project);
             status.user_installed = false;
@@ -122,15 +148,15 @@ void Dashboard::refresh_state() {
     next_state_check_ = cymcp::Clock::now() + std::chrono::milliseconds(900);
 }
 
-void Dashboard::scan_installations(bool check_catalog, bool check_github) {
-    if (!supports_installation_detection()) {
-        if (check_github)
-            check_projects(check_catalog ? catalog_ : Catalog{self_update_project()});
+void Dashboard::scan_installations(bool check_catalog, bool check_github, bool automatic) {
+    if (inventory_.valid())
         return;
-    }
+    if (check_github)
+        next_release_check_ = cymcp::Clock::now() + std::chrono::hours(1);
     check_catalog_ = check_catalog;
     check_after_scan_ = check_github;
-    inventory_ = std::async(std::launch::async, [this] { return detect_installations(catalog_, cancel_); });
+    automatic_after_scan_ = automatic;
+    inventory_ = std::async(std::launch::async, [this] { return catalog_installations(catalog_, cancel_); });
 }
 
 void Dashboard::collect_inventory() {
@@ -145,32 +171,54 @@ void Dashboard::collect_inventory() {
             status.detected = entry.empty() ? std::nullopt : std::optional{std::move(entry.mapped())};
         }
     } catch (const std::exception&) {
-        cyui::notify(cyui::tr("Could not scan Windows installations.").c_str(), cyui::Tone::error);
+        cyui::notify(cyui::tr("Could not scan installations.").c_str(), cyui::Tone::error);
     }
     if (!check_after_scan_)
         return;
     std::vector<Project> projects{self_update_project()};
     for (const auto& project : catalog_)
         if (project.id != "cyhub" && (check_catalog_ ||
-            (!download_only(project) && !status_.at(project.id).installed_tag().empty())))
+            (!download_only(project) && status_.at(project.id).present())))
             projects.push_back(project);
     if (!projects.empty())
-        check_projects(std::move(projects));
+        check_projects(std::move(projects), automatic_after_scan_);
 }
 
-void Dashboard::check_projects(std::vector<Project> projects) {
+void Dashboard::check_projects(std::vector<Project> projects, bool automatic) {
     if (checking_.exchange(true))
         return;
-    worker_ = std::jthread([this, projects = std::move(projects)] {
+    InstallationInventory managed;
+    for (const auto& project : projects) {
+        const auto& status = status_.at(project.id);
+        if (status.cyinstaller_receipt())
+            managed.emplace(project.id, *status.detected);
+    }
+    worker_ = std::jthread([this, projects = std::move(projects), managed = std::move(managed), automatic] {
         for (const auto& project : projects) {
             if (cancel_.cancelled())
                 break;
             if (project.repo.empty())
                 continue;
+            if (project.id == "cyhub" && (!cyinstaller_managed_ || cyinstaller::window_open()))
+                continue;
             Check result{project.id, {}, {}};
             bool abort = false;
             try {
-                result.release = discover_release(project.id == "cyhub" ? self_update_project() : project, cancel_);
+                if (project.id == "cyhub") {
+                    const auto self = cyinstaller::check(automatic, cancel_);
+                    if (self.available)
+                        result.release = self.release;
+                } else if (project.installer) {
+                    if (const auto receipt = managed.find(project.id); receipt != managed.end()) {
+                        const auto update = cyinstaller::check(project, receipt->second, automatic, cancel_);
+                        if (update.available)
+                            result.release = update.release;
+                    }
+                } else if (source_library(project)) {
+                    result.source = check_source(project, source_checkout(project), cancel_);
+                } else {
+                    result.release = discover_release(project, cancel_);
+                }
             } catch (const cymcp::Error& error) {
                 result.error = cymcp::redact_error_message(error.what());
                 abort = error.code == "GitHubLimit" || error.code == "NetworkError";
@@ -198,6 +246,7 @@ void Dashboard::collect_checks() {
         auto& status = status_.at(result.id);
         if (result.error.empty()) {
             status.release = std::move(result.release);
+            status.source = std::move(result.source);
             status.checked = true;
         } else if (state_error_ != result.error) {
             state_error_ = result.error;
@@ -207,10 +256,15 @@ void Dashboard::collect_checks() {
     }
 }
 
-bool Dashboard::Status::present() const { return installed || detected; }
+bool Dashboard::Status::present() const { return installed || detected || cloned; }
 
 std::string_view Dashboard::Status::installed_tag() const {
-    return installed ? installed->version : detected ? std::string_view(detected->version) : std::string_view{};
+    return cyinstaller_receipt() ? detected->version : installed ? installed->version :
+        detected ? detected->version : std::string_view{};
+}
+
+bool Dashboard::Status::cyinstaller_receipt() const {
+    return detected && detected->source == InstallationSource::cyinstaller;
 }
 
 const Release* Dashboard::Status::available_release() const {
@@ -222,7 +276,8 @@ const Release* Dashboard::Status::available_release() const {
 
 bool Dashboard::Status::update_available() const {
     const auto* candidate = available_release();
-    return candidate && !installed_tag().empty() && newer_version(installed_tag(), candidate->tag);
+    return source.update_available() ||
+        (candidate && !installed_tag().empty() && newer_version(installed_tag(), candidate->tag));
 }
 
 bool Dashboard::Status::can_install() const {
@@ -290,22 +345,39 @@ void Dashboard::companion_action(std::string_view id) {
         return;
     }
     const auto& status = status_.at(project->id);
-    const bool can_install = status.can_install() && !inventory_.valid();
+    const bool managed = project->installer.has_value();
+    const bool can_install = !inventory_.valid() && (managed ?
+        cyinstaller::available() && cyinstaller::supports(*project) &&
+            !status.cyinstaller_receipt() && !status.installed : status.can_install());
     const bool model_hub = is_model_companion(*project);
-    const char* action = can_install ?
+    const char* action = status.cyinstaller_receipt() ?
+        (status.update_available() ? (model_hub ? "Update CyModelHub" : "Update CyMCPHub") :
+                                     (model_hub ? "Open CyModelHub" : "Open CyMCPHub")) : can_install ?
         (status.installed ? (model_hub ? "Update CyModelHub" : "Update CyMCPHub") :
                             (model_hub ? "Install CyModelHub" : "Install CyMCPHub")) :
         status.installed ? (model_hub ? "Open CyModelHub" : "Open CyMCPHub") : project->name.c_str();
-    cyui::ScopedDisabled disabled(queued_.valid() || !active_install_.empty() || !batch_.empty() || download_.valid());
+    cyui::ScopedDisabled disabled(queued_.valid() || !active_install_.empty() || !batch_.empty() || download_.valid() ||
+                                  (managed && cyinstaller::window_open()));
     if (cyui::ghostButton(cyui::trLabel(action).c_str(), dp(160, 33))) {
-        if (can_install)
-            queue_install(*project, *status.available_release());
-        else if (status.installed)
-            open_project(*project, *status.installed);
-        else {
-            view_ = View::all;
-            search_.fill(0);
-            selected_ = project->id;
+        try {
+            if (status.cyinstaller_receipt()) {
+                if (status.update_available())
+                    cyinstaller::open_update(*project, *status.detected);
+                else
+                    cyinstaller::open_application(*project, *status.detected);
+            } else if (can_install && managed) {
+                cyinstaller::open_install(*project);
+            } else if (can_install) {
+                queue_install(*project, *status.available_release());
+            } else if (status.installed) {
+                open_project(*project, *status.installed);
+            } else {
+                view_ = View::all;
+                search_.fill(0);
+                selected_ = project->id;
+            }
+        } catch (const std::exception& error) {
+            cyui::notify(localized_diagnostic(error.what()).c_str(), cyui::Tone::error);
         }
     }
     if (ImGui::IsItemHovered())
@@ -314,25 +386,28 @@ void Dashboard::companion_action(std::string_view id) {
 
 void Dashboard::self_action() {
     const auto& status = status_.at("cyhub");
-    const auto* release = status.available_release();
     const bool update = status.update_available();
-    const bool working = (!update && checking_.load()) || inventory_.valid() || download_.valid() ||
+    const bool working = startup_confirmation_.valid() || checking_.load() || cyinstaller::window_open() ||
+        inventory_.valid() || download_.valid() ||
         !active_install_.empty() || !batch_.empty();
     cyui::ScopedDisabled disabled(working);
-    const char* action = self_install_asset_ ? "Downloading…" : update ? "Update CyHub" : "Check CyHub";
+    const char* action = !cyinstaller_managed_ ? "Get CyInstaller setup" : update ? "Update CyHub" : "Check CyHub";
     if (cyui::ghostButton(cyui::trLabel(action).c_str(), {-1, cyui::dp(27)})) {
-        if (update && release->asset && supports_packages())
-            queue_download(self_update_project(), *release);
-        else if (update)
-            open_url(release->url);
-        else {
+        if (!cyinstaller_managed_) {
+            open_url(cyinstaller::releases_url);
+        } else if (update) {
+            try {
+                cyinstaller::open_window();
+            } catch (const std::exception& error) {
+                cyui::notify(localized_diagnostic(error.what()).c_str(), cyui::Tone::error);
+            }
+        } else {
             state_error_.clear();
             check_projects({self_update_project()});
         }
     }
     if (status.checked && !working && ImGui::IsItemHovered()) {
-        cyui::tooltip(cyui::tr(release ? (update ? "Update available" : "CyHub is up to date.") :
-            "No accessible release").c_str());
+        cyui::tooltip(cyui::tr(update ? "Update available" : "No pending CyHub update.").c_str());
     }
 }
 
@@ -365,7 +440,7 @@ void Dashboard::sidebar() {
         if (cyui::sidebarItem(cyui::icon::grid, cyui::trLabel("Projects").c_str(),
                 view_ == View::all, count.c_str()))
             view_ = View::all;
-        if (supports_installation_detection()) {
+        {
             const auto installed = std::to_string(std::ranges::count_if(catalog_, [&](const Project& project) {
                 return !download_only(project) && status_.at(project.id).present();
             }));
@@ -444,11 +519,59 @@ void Dashboard::language_picker() {
     ImGui::EndCombo();
 }
 
-void Dashboard::save_settings() {
+bool Dashboard::save_settings() {
     try {
         save_preferences(preferences_, options_);
+        return true;
     } catch (const std::exception&) {
         cyui::notify(cyui::tr("Could not save settings.").c_str(), cyui::Tone::warning);
+        return false;
+    }
+}
+
+void Dashboard::mcp_settings() {
+    using Profile = cymcp::LocalAccessProfile;
+    constexpr std::pair<Profile, const char*> profiles[] = {
+        {Profile::free, "Free"},
+        {Profile::local_controlled, "Local controlled"},
+        {Profile::token_only, "Token only"},
+        {Profile::protected_access, "Protected"}
+    };
+    const auto active = std::ranges::find(profiles, options_.mcp_profile, &std::pair<Profile, const char*>::first);
+    cyui::sectionTitle(cyui::tr("Local MCP").c_str());
+    ImGui::SetNextItemWidth(cyui::dp(165));
+    if (ImGui::BeginCombo(cyui::trLabel("MCP access profile").c_str(), cyui::tr(active->second).c_str())) {
+        for (const auto& [profile, name] : profiles) {
+            const bool selected = profile == options_.mcp_profile;
+            if (ImGui::Selectable(cyui::tr(name).c_str(), selected) && !selected) {
+                const auto previous = options_.mcp_profile;
+                options_.mcp_profile = profile;
+                if (!save_settings())
+                    options_.mcp_profile = previous;
+                else if (mcp_)
+                    mcp_->set_profile(profile);
+            }
+            if (selected)
+                ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+    if (!mcp_) {
+        subdued_wrapped(cyui::tr("Local MCP unavailable"));
+        return;
+    }
+    subdued_wrapped(mcp_->url());
+    const auto copy = [&](const char* label, const std::string& value) {
+        if (cyui::ghostButton(cyui::trLabel(label).c_str())) {
+            const bool copied = SDL_SetClipboardText(value.c_str());
+            cyui::notify(cyui::tr(copied ? "Copied to clipboard." : "Clipboard unavailable.").c_str(),
+                         copied ? cyui::Tone::success : cyui::Tone::warning);
+        }
+    };
+    copy("Copy MCP URL", mcp_->url());
+    if (cymcp::local_access_settings(options_.mcp_profile).require_token) {
+        ImGui::SameLine(0, cyui::dp(8));
+        copy("Copy MCP token", mcp_->token());
     }
 }
 
@@ -475,8 +598,37 @@ void Dashboard::settings() {
     if (!ImGui::BeginPopupModal(label.c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize))
         return;
     language_picker();
-    if (ImGui::Checkbox(cyui::trLabel("Check GitHub for updates on startup").c_str(), &options_.check_on_start))
+    if (ImGui::Checkbox(cyui::trLabel("Check GitHub for updates automatically").c_str(), &options_.check_on_start))
         save_settings();
+#ifdef _WIN32
+    {
+        const bool portable = portable_paths(executable_directory()).has_value();
+        cyui::ScopedDisabled startup_disabled(portable);
+        const bool previous_startup = options_.start_with_windows;
+        if (ImGui::Checkbox(cyui::trLabel("Start CyHub when I sign in to Windows").c_str(), &options_.start_with_windows)) {
+            try {
+                const bool actual_startup = starts_with_windows();
+                set_windows_startup(options_.start_with_windows);
+                if (!save_settings()) {
+                    options_.start_with_windows = previous_startup;
+                    set_windows_startup(actual_startup);
+                }
+            } catch (const std::exception& error) {
+                options_.start_with_windows = previous_startup;
+                cyui::notify(localized_diagnostic(cymcp::redact_error_message(error.what())).c_str(), cyui::Tone::error);
+            }
+        }
+    }
+#endif
+    if (tray_supported_) {
+        if (ImGui::Checkbox(cyui::trLabel("Show CyHub in the notification area").c_str(), &options_.tray_enabled))
+            save_settings();
+        if (options_.tray_enabled &&
+            ImGui::Checkbox(cyui::trLabel("Keep CyHub in the tray when I close the window").c_str(), &options_.close_to_tray))
+            save_settings();
+    }
+    ImGui::Spacing();
+    mcp_settings();
     ImGui::Spacing();
     cyui::sectionTitle(cyui::tr("Download folder").c_str());
     ImGui::SetNextItemWidth(-1);
@@ -542,13 +694,13 @@ void Dashboard::toolbar() {
         ImGui::SameLine(0, cyui::dp(8));
     }
     {
-        cyui::ScopedDisabled disabled(scanning || checking || !batch_.empty());
+        cyui::ScopedDisabled disabled(scanning || checking || startup_confirmation_.valid() || !batch_.empty());
         const bool installed_only = view_ == View::installed || view_ == View::updates;
         const char* action = scanning ? "Scanning…" : checking ? "Checking…" :
             view_ == View::installed ? "Scan again" : view_ == View::updates ? "Check for updates" : "Check all";
         if (cyui::primaryButton(cyui::trLabel(action).c_str(), dp(185, 33))) {
             state_error_.clear();
-            scan_installations(!installed_only, view_ != View::installed);
+            scan_installations(!installed_only, view_ != View::installed, false);
         }
     }
     if (!single_row) {
@@ -632,10 +784,12 @@ void Dashboard::project_tile(const Project& project, bool card) {
     }
     const auto is_update = status.update_available();
     const auto* candidate = status.available_release();
-    const std::string installed = !status.installed_tag().empty() ? std::string(status.installed_tag()) :
+    const std::string installed = status.cloned ? status.source.local.empty() ? cyui::tr("Git checkout") :
+        status.source.local.substr(0, 8) : !status.installed_tag().empty() ? std::string(status.installed_tag()) :
         status.detected ? cyui::tr("Version unknown") : "";
-    const auto version = is_update ? installed + "  →  " + candidate->tag : installed;
-    const auto date = is_update && !candidate->published.empty() ? candidate->published.substr(0, 10) : "";
+    const auto version = is_update ? installed + "  →  " +
+        (candidate ? candidate->tag : status.source.remote.substr(0, 8)) : installed;
+    const auto date = is_update && candidate && !candidate->published.empty() ? candidate->published.substr(0, 10) : "";
     const float title_x = icon_max.x + cyui::dp(10);
     const float version_room = !card && !version.empty()
         ? std::min(available * 0.47f, ImGui::CalcTextSize(version.c_str()).x + cyui::dp(19)) : 0.0f;
@@ -705,10 +859,10 @@ void Dashboard::project_list() {
             if (inventory_.valid())
                 message = "Looking for installed apps…";
             else if (view_ == View::updates && checking_.load())
-                message = "Checking installed versions on GitHub…";
+                message = "Checking installed projects…";
             else if (search_.front() == '\0')
                 message = view_ == View::installed ? "No catalog projects were detected on this PC." :
-                    "No newer accessible releases found for installed projects.";
+                    "No updates found for installed projects.";
         }
         subdued_wrapped(cyui::tr(message));
         if (view_ == View::updates && !state_error_.empty() && !checking_.load())
@@ -747,11 +901,18 @@ void Dashboard::detail() {
 void Dashboard::project_overview(const Project& item) {
     const auto* project = &item;
     auto& status = status_.at(project->id);
+    if (source_library(item)) {
+        source_overview(item);
+        project_skill(item);
+        return;
+    }
     ImGui::Spacing();
     const auto* candidate = status.available_release();
     const auto is_update = status.update_available();
     if (is_update)
         cyui::badge(cyui::tr("Update available").c_str(), cyui::Tone::success);
+    else if (status.cyinstaller_receipt())
+        cyui::badge(cyui::tr("Installed by CyInstaller").c_str(), cyui::Tone::info);
     else if (status.installed)
         cyui::badge(cyui::tr("Installed by CyHub").c_str(), cyui::Tone::info);
     else if (status.detected)
@@ -763,15 +924,19 @@ void Dashboard::project_overview(const Project& item) {
     cyui::sectionTitle(cyui::tr("Versions").c_str());
     const auto local_version = !status.installed_tag().empty() ? std::string(status.installed_tag()) :
         status.detected ? cyui::tr("Version unknown") : "—";
-    if (!download_only(*project))
+    if (!download_only(*project) && !project->browser_extension)
         subdued_wrapped(cyui::tr("Installed") + "  " + local_version);
-    if (!status.installed && status.detected) {
+    if (status.cyinstaller_receipt()) {
+        cyui::textFaint("%s", cyui::tr("Source · CyInstaller").c_str());
+    } else if (!status.installed && status.detected) {
         const auto source = status.detected->source;
         cyui::textFaint("%s", cyui::tr(source == InstallationSource::registry ? "Source · Windows registry" :
             source == InstallationSource::shortcut ? "Source · Windows shortcut" : "Source · Local executable").c_str());
     }
     const auto latest = candidate ? candidate->tag :
-        cyui::tr(project->repo.empty() ? "Local project" : status.checked ? "No accessible release" : "Not checked");
+        cyui::tr(project->repo.empty() ? "Local project" : !status.checked ? "Not checked" :
+                 project->id == "cyhub" ? "No pending CyHub update." :
+                 project->installer ? "No CyInstaller update available" : "No accessible release");
     subdued_wrapped(cyui::tr("Available version") + "  " + latest);
     if (candidate && !candidate->published.empty())
         subdued_wrapped(cyui::tr("Published") + "  " + candidate->published.substr(0, 10));
@@ -801,6 +966,10 @@ void Dashboard::project_overview(const Project& item) {
 
     if (project->id == "cyhub") {
         self_action();
+    } else if (project->installer) {
+        installer_overview(*project);
+    } else if (project->browser_extension) {
+        browser_installation(*project);
     } else if (download_only(*project)) {
         cyui::ScopedDisabled disabled(download_.valid());
         if (cyui::primaryButton(cyui::trLabel(candidate && candidate->asset && supports_packages() ?
@@ -824,12 +993,15 @@ void Dashboard::project_overview(const Project& item) {
         subdued_wrapped(cyui::tr("Update this installation from its GitHub release."));
     }
 
-    if (status.installed && project->windows_x64) {
+    if (status.installed && project->windows_x64 && !status.cyinstaller_receipt()) {
         const auto wheel = project->windows_x64->asset.ends_with(".whl");
         if (cyui::ghostButton(cyui::trLabel(wheel ? "Open folder" : "Open application").c_str(), {-1, 0}))
             open_project(*project, *status.installed);
     }
-    if (!project->repo.empty()) {
+    if (project->installer) {
+        if (cyui::ghostButton(cyui::trLabel("Open repository").c_str(), {-1, 0}))
+            open_url(project->url());
+    } else if (!project->repo.empty() && project->id != "cyhub") {
         {
             cyui::ScopedDisabled disabled(inventory_.valid() || checking_.load());
             if (cyui::ghostButton(cyui::trLabel("Check on GitHub").c_str(), {-1, 0})) {
@@ -840,9 +1012,82 @@ void Dashboard::project_overview(const Project& item) {
         const bool from_github = status.release.has_value();
         if (cyui::ghostButton(cyui::trLabel(from_github ? "View release" : "Open repository").c_str(), {-1, 0}))
             open_url(from_github ? status.release->url : project->url());
-    } else {
+    } else if (project->repo.empty()) {
         cyui::textFaint("%s", cyui::tr("Local project").c_str());
     }
+    project_skill(item);
+}
+
+void Dashboard::installer_overview(const Project& project) {
+    const auto& status = status_.at(project.id);
+    if (!status.cyinstaller_receipt() && !cyinstaller::supports(project)) {
+        subdued_wrapped(cyui::tr("No CyInstaller manifest for this platform."));
+        return;
+    }
+    if (!cyinstaller::available()) {
+        subdued_wrapped(cyui::tr("Install CyHub with CyInstaller to manage this application."));
+        return;
+    }
+    cyui::ScopedDisabled disabled(inventory_.valid() || checking_.load() || cyinstaller::window_open());
+    try {
+        if (status.cyinstaller_receipt()) {
+            if (status.update_available() &&
+                cyui::primaryButton(cyui::trLabel("Update with CyInstaller").c_str(), {-1, cyui::dp(35)}))
+                cyinstaller::open_update(project, *status.detected);
+            if (cyui::ghostButton(cyui::trLabel("Check with CyInstaller").c_str(), {-1, 0}))
+                check_projects({project});
+            if (cyui::ghostButton(cyui::trLabel("Open application").c_str(), {-1, 0}))
+                cyinstaller::open_application(project, *status.detected);
+        } else {
+            subdued_wrapped(cyui::tr("Installation requires a published CyInstaller release."));
+            if (cyui::primaryButton(cyui::trLabel("Install with CyInstaller").c_str(), {-1, cyui::dp(35)}))
+                cyinstaller::open_install(project);
+        }
+    } catch (const std::exception& error) {
+        cyui::notify(localized_diagnostic(error.what()).c_str(), cyui::Tone::error);
+    }
+}
+
+void Dashboard::source_overview(const Project& project) {
+    const auto& status = status_.at(project.id);
+    if (project.repo.empty())
+        return;
+    if (cyui::ghostButton(cyui::trLabel("Open repository").c_str(), {-1, 0}))
+        open_url(project.url());
+    if (status.cloned) {
+        cyui::badge(cyui::tr("Git checkout").c_str(), cyui::Tone::info);
+        if (!status.source.local.empty())
+            subdued_wrapped(cyui::tr("Local commit") + "  " + status.source.local.substr(0, 12));
+        if (!status.source.remote.empty())
+            subdued_wrapped(cyui::tr("Remote commit") + "  " + status.source.remote.substr(0, 12));
+        if (cyui::ghostButton(cyui::trLabel("Open folder").c_str(), {-1, 0}))
+            open_url(file_url(source_checkout(project)));
+    }
+    const bool working = queued_.valid() || !active_install_.empty() || !batch_.empty() || checking_.load();
+    cyui::ScopedDisabled disabled(working);
+    if (active_install_ == project.id)
+        subdued_wrapped(cyui::tr("Git is working…"));
+    if (!status.error.empty())
+        subdued_wrapped(localized_diagnostic(status.error));
+    if (status.cloned && cyui::ghostButton(cyui::trLabel("Check Git remote").c_str(), {-1, 0}))
+        check_projects({project});
+    if ((!status.cloned || status.source.update_available()) &&
+        cyui::primaryButton(cyui::trLabel(status.cloned ? "Update Git checkout" : "Clone with Git").c_str(), {-1, 0})) {
+        active_install_ = project.id;
+        active_install_service_ = false;
+        queued_companion_ = false;
+        queued_ = std::async(std::launch::async, [project, update = status.cloned, cancel = cancel_] {
+            const auto directory = source_checkout(project);
+            if (update)
+                update_source(project, directory, cancel);
+            else
+                clone_source(project, directory, cancel);
+        });
+    }
+}
+
+void Dashboard::project_skill(const Project& item) {
+    const auto* project = &item;
     if (!project->skill.empty()) {
         ImGui::Dummy(dp(0, 8));
         ImGui::Separator();
@@ -857,6 +1102,61 @@ void Dashboard::project_overview(const Project& item) {
         }
         skill_popup(*project);
     }
+}
+
+void Dashboard::browser_installation(const Project& project) {
+    cyui::sectionTitle(cyui::tr("Browser extension").c_str());
+    if (!supports_packages()) {
+        if (cyui::primaryButton(cyui::trLabel("Get browser packages").c_str(), {-1, 0}))
+            open_url(project.url() + "/releases/latest");
+        return;
+    }
+#ifdef _WIN32
+    const auto choose = [&](Browser browser, const char* label) {
+        cyui::ScopedDisabled disabled(download_.valid());
+        if (!cyui::primaryButton(cyui::trLabel(label).c_str(), {-1, 0}))
+            return;
+        browser_package_.clear();
+        browser_opened_ = false;
+        browser_project_ = project.id;
+        try {
+            download_ = std::async(std::launch::async, [project, browser, cancel = cancel_] {
+                const auto release = latest_release(project, cancel);
+                const auto asset = !release ? std::optional<Asset>{} :
+                    browser == Browser::firefox ? release->firefox_extension : release->chromium_extension;
+                if (!asset)
+                    throw std::runtime_error("No verified browser package is available.");
+                const auto root = user_projects_root().parent_path() / "BrowserExtensions";
+                return prepare_browser_extension(project, *asset, browser, root, cancel);
+            });
+            browser_download_ = browser;
+        } catch (const std::exception& error) {
+            cyui::notify(localized_diagnostic(cymcp::redact_error_message(error.what())).c_str(), cyui::Tone::error);
+        }
+    };
+    choose(Browser::chrome, "Set up in Chrome");
+    choose(Browser::edge, "Set up in Edge");
+    choose(Browser::firefox, "Set up temporarily in Firefox");
+    if (browser_project_ != project.id)
+        return;
+    if (browser_download_ && download_.valid())
+        subdued_wrapped(cyui::tr("Downloading and verifying the extension…"));
+    if (!browser_package_.empty()) {
+        if (!browser_opened_)
+            subdued_wrapped(cyui::tr("Open the browser and go to its extensions page."));
+        const bool firefox = browser_package_.extension() == ".xpi";
+        subdued_wrapped(cyui::tr(firefox
+            ? "In about:debugging, choose This Firefox → Load Temporary Add-on and select the XPI. It stays loaded until Firefox restarts."
+            : "On the extensions page, enable Developer mode, click Load unpacked, then select the prepared folder."));
+        if (cyui::ghostButton(cyui::trLabel(firefox ? "Copy XPI path" : "Copy extension folder path").c_str(), {-1, 0})) {
+            const bool copied = SDL_SetClipboardText(cymcp::path_utf8(browser_package_).c_str());
+            cyui::notify(cyui::tr(copied ? "Path copied." : "Clipboard unavailable.").c_str(),
+                         copied ? cyui::Tone::success : cyui::Tone::error);
+        }
+        if (cyui::ghostButton(cyui::trLabel("Show prepared extension").c_str(), {-1, 0}))
+            open_url(file_url(firefox ? browser_package_.parent_path() : browser_package_));
+    }
+#endif
 }
 
 void Dashboard::skill_popup(const Project& project) {
@@ -896,7 +1196,8 @@ void Dashboard::open_manual() {
 }
 
 bool Dashboard::available_for_batch(const Project& project) const {
-    if (!supports_packages() || download_only(project) || !project.windows_x64 || project.id == "cyhub")
+    if (!supports_packages() || download_only(project) || source_library(project) ||
+        project.installer || !project.windows_x64 || project.id == "cyhub")
         return false;
     const auto& status = status_.at(project.id);
     if (!status.present())
@@ -928,13 +1229,10 @@ void Dashboard::queue_download(const Project& project, const Release& release) {
     try {
         const auto path = options_.download_directory.empty() ? default_download_directory()
                                                                : fs::u8path(options_.download_directory);
-        if (project.id == "cyhub")
-            self_install_asset_ = release.asset;
         download_ = std::async(std::launch::async, [project, release, path, cancel = cancel_] {
             return download_release_file(project, release, path, cancel);
         });
     } catch (const std::exception& error) {
-        self_install_asset_.reset();
         cyui::notify(localized_diagnostic(cymcp::redact_error_message(error.what())).c_str(), cyui::Tone::error);
     }
 #else
@@ -949,11 +1247,10 @@ void Dashboard::collect_download() {
     try {
         const auto path = download_.get();
 #ifdef _WIN32
-        if (self_install_asset_) {
-            launch_self_installer(path, *self_install_asset_);
-            SDL_Event event{};
-            event.type = SDL_EVENT_QUIT;
-            SDL_PushEvent(&event);
+        if (browser_download_) {
+            browser_package_ = path;
+            browser_opened_ = open_browser_extensions(*browser_download_);
+            cyui::notify(cyui::tr("Browser extension ready to load.").c_str(), cyui::Tone::success);
         } else
 #endif
         {
@@ -964,10 +1261,25 @@ void Dashboard::collect_download() {
     } catch (const std::exception& error) {
         cyui::notify(localized_diagnostic(cymcp::redact_error_message(error.what())).c_str(), cyui::Tone::error);
     }
-    self_install_asset_.reset();
+    browser_download_.reset();
 }
 
-void Dashboard::render() {
+void Dashboard::poll() {
+    if (cyinstaller::window_open()) {
+        installer_window_seen_ = true;
+    } else if (installer_window_seen_ && !inventory_.valid()) {
+        installer_window_seen_ = false;
+        scan_installations(false, false);
+    }
+    if (startup_confirmation_.valid() &&
+        startup_confirmation_.wait_for(std::chrono::milliseconds(0)) == std::future_status::ready) {
+        try {
+            startup_confirmation_.get();
+        } catch (const std::exception& error) {
+            cyui::notify(localized_diagnostic(cymcp::redact_error_message(error.what())).c_str(), cyui::Tone::warning);
+        }
+        scan_installations(false, options_.check_on_start);
+    }
     collect_checks();
     collect_inventory();
     collect_download();
@@ -978,7 +1290,13 @@ void Dashboard::render() {
             queued_.get();
             refresh_state();
             if (!active_install_service_) {
-                cyui::notify(cyui::tr(queued_companion_ ? "CyMCPHub is ready to open." :
+                const auto* project = find_project(catalog_, active_install_);
+                const auto source = project && source_library(*project);
+                if (source) {
+                    status_.at(project->id).source = {};
+                    check_projects({*project});
+                }
+                cyui::notify(cyui::tr(source ? "Git checkout ready." : queued_companion_ ? "CyMCPHub is ready to open." :
                     "Installation complete.").c_str(), cyui::Tone::success);
                 active_install_.clear();
             }
@@ -998,11 +1316,53 @@ void Dashboard::render() {
         }
     }
     advance_batch();
+    if (options_.check_on_start && !checking_.load() && !inventory_.valid() &&
+        cymcp::Clock::now() >= next_release_check_)
+        scan_installations();
+}
 
+std::optional<std::string> Dashboard::take_update_notification() {
+    const auto record = [&](const std::string& id) {
+        const auto& status = status_.at(id);
+        if (!status.release || !status.error.empty() || !status.update_available() ||
+            status.available_release() != &*status.release)
+            return false;
+        const auto prior = options_.notified_versions.find(id);
+        if (prior != options_.notified_versions.end() && newer_version("", prior->second) &&
+            !newer_version(prior->second, status.release->tag))
+            return false;
+        options_.notified_versions[id] = status.release->tag;
+        return true;
+    };
+    if (record("cyhub")) {
+        save_settings();
+        return cyui::tr("CyHub update available") + " · " + status_.at("cyhub").release->tag;
+    }
+    if (checking_.load() || inventory_.valid())
+        return {};
+    std::size_t count = 0;
+    const Project* first = nullptr;
+    for (const auto& project : catalog_) {
+        if (project.id != "cyhub" && !download_only(project) && record(project.id)) {
+            ++count;
+            if (!first)
+                first = &project;
+        }
+    }
+    if (!first)
+        return {};
+    save_settings();
+    if (count == 1)
+        return cyui::tr("Update available") + " · " + first->name + " " + status_.at(first->id).release->tag;
+    return cyui::tr("Updates available") + " · " + std::to_string(count) + " " + cyui::tr("applications");
+}
+
+void Dashboard::render(float top_inset) {
     cyui::ScopedVar padding(ImGuiStyleVar_WindowPadding, dp(0, 0));
     cyui::ScopedVar spacing(ImGuiStyleVar_ItemSpacing, dp(0, 7));
-    ImGui::SetNextWindowPos({0, 0});
-    ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
+    const auto display = ImGui::GetIO().DisplaySize;
+    ImGui::SetNextWindowPos({0, top_inset});
+    ImGui::SetNextWindowSize({display.x, display.y - top_inset});
     ImGui::Begin("CyHub##main", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                  ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar);
     if (ImGui::IsKeyPressed(ImGuiKey_F1))

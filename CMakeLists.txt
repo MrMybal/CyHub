@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(CyHub VERSION 0.4.0 LANGUAGES C CXX)
+project(CyHub VERSION 0.4.2 LANGUAGES C CXX)
 include(FetchContent)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -26,23 +26,35 @@ set(SDL_TESTS OFF CACHE BOOL "")
 set(SDL_EXAMPLES OFF CACHE BOOL "")
 
 FetchContent_Declare(cyui GIT_REPOSITORY https://github.com/MrMybal/CyUI.git
-  GIT_TAG 6ef01cfcdb197f3a89d64618ce5ef8818c704728)
+  GIT_TAG 1e9ed1f5fb6981fb54644184766c44a3cb93691e)
+set(CYHUB_CYMCPSDK_REVISION 35d2d4fd85982d3d0ba278594e85fa37f325b4f2)
+if(NOT FETCHCONTENT_SOURCE_DIR_CYMCPSDK)
+  get_filename_component(cymcp_checkout "${CMAKE_CURRENT_SOURCE_DIR}/../CyMCPSDK" ABSOLUTE)
+  find_package(Git QUIET)
+  if(GIT_FOUND AND EXISTS "${cymcp_checkout}/.git")
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -c "safe.directory=${cymcp_checkout}" -C "${cymcp_checkout}" rev-parse HEAD
+      OUTPUT_VARIABLE cymcp_checkout_revision OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(cymcp_checkout_revision STREQUAL CYHUB_CYMCPSDK_REVISION)
+      set(FETCHCONTENT_SOURCE_DIR_CYMCPSDK "${cymcp_checkout}")
+    endif()
+  endif()
+endif()
 FetchContent_Declare(cymcpsdk GIT_REPOSITORY https://github.com/MrMybal/CyMCPSDK.git
-  GIT_TAG e562c731a146d599e3404718ea8414bb5b96b66d)
+  GIT_TAG ${CYHUB_CYMCPSDK_REVISION})
 FetchContent_Declare(sdl3 GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
   GIT_TAG a962f40bbba175e9716557a25d5d7965f134a3d3)
 FetchContent_MakeAvailable(cyui cymcpsdk sdl3)
 
-add_library(cyhub_core STATIC src/catalog.cpp src/companion.cpp src/github_project.cpp src/installed_apps.cpp src/preferences.cpp src/releases.cpp src/platform.cpp)
+add_library(cyhub_core STATIC src/catalog.cpp src/companion.cpp src/cyinstaller.cpp src/git_sources.cpp src/github_project.cpp src/installed_apps.cpp src/preferences.cpp src/releases.cpp src/platform.cpp src/portable.cpp)
 target_include_directories(cyhub_core PUBLIC src)
-target_link_libraries(cyhub_core PUBLIC CyMCP::Http)
+target_link_libraries(cyhub_core PUBLIC CyMCP::Http PRIVATE CyMCP::Platform SDL3::SDL3-static)
 target_compile_definitions(cyhub_core PRIVATE CYHUB_VERSION="${PROJECT_VERSION}")
 if(WIN32)
   target_sources(cyhub_core PRIVATE src/windows_pipe.cpp)
   target_link_libraries(cyhub_core PUBLIC shell32 ole32 advapi32 version uuid)
 endif()
 
-add_executable(CyHub src/main.cpp src/dashboard.cpp src/dashboard_content.cpp src/localization.cpp
+add_executable(CyHub src/main.cpp src/dashboard.cpp src/dashboard_content.cpp src/desktop_tray.cpp src/localization.cpp
   ${cyui_SOURCE_DIR}/third_party/imgui-sdl3/imgui_impl_sdl3.cpp
   ${cyui_SOURCE_DIR}/third_party/imgui-sdl3/imgui_impl_sdlrenderer3.cpp)
 target_include_directories(CyHub PRIVATE ${cyui_SOURCE_DIR}/third_party/imgui-sdl3 ${cyui_SOURCE_DIR}/third_party/stb)
@@ -56,8 +68,11 @@ if(WIN32)
   set_target_properties(CyHub PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()
 
+add_library(cyhub_mcp STATIC src/mcp_service.cpp)
+target_link_libraries(cyhub_mcp PUBLIC cyhub_core CyMCP::MCP)
+target_link_libraries(CyHub PRIVATE cyhub_mcp)
 add_executable(CyHubMCP src/mcp.cpp)
-target_link_libraries(CyHubMCP PRIVATE cyhub_core CyMCP::MCP)
+target_link_libraries(CyHubMCP PRIVATE cyhub_mcp)
 set(hub_targets CyHub CyHubMCP)
 
 if(WIN32)
@@ -113,6 +128,8 @@ add_custom_target(cyhub_catalog ALL
     "$<TARGET_FILE_DIR:CyHub>/assets/icons"
   COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/Documentation"
     "$<TARGET_FILE_DIR:CyHub>/Documentation"
+  COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/.cyinstaller/catalog"
+    "$<TARGET_FILE_DIR:CyHub>/installers"
   ${companion_files}
   VERBATIM)
 foreach(target IN LISTS hub_targets)
@@ -123,7 +140,16 @@ install(TARGETS ${hub_targets} RUNTIME DESTINATION . COMPONENT CyHub)
 install(FILES LICENSE catalog.json README.md README.fr.md VERSION.md VERSION.fr.md DESTINATION . COMPONENT CyHub)
 install(DIRECTORY skills/ DESTINATION skills COMPONENT CyHub FILES_MATCHING PATTERN "SKILL.md")
 install(DIRECTORY assets/icons/ DESTINATION assets/icons COMPONENT CyHub)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  install(FILES assets/branding/cyhub.svg DESTINATION assets/branding COMPONENT CyHub)
+endif()
 install(DIRECTORY Documentation/ DESTINATION Documentation COMPONENT CyHub)
+install(DIRECTORY .cyinstaller/catalog/ DESTINATION installers COMPONENT CyHub)
+if(MSVC)
+  set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION .)
+  set(CMAKE_INSTALL_SYSTEM_RUNTIME_COMPONENT CyHub)
+  include(InstallRequiredSystemLibraries)
+endif()
 install(FILES ${cyui_SOURCE_DIR}/LICENSE DESTINATION licenses RENAME CyUI.txt COMPONENT CyHub)
 install(FILES ${cymcpsdk_SOURCE_DIR}/LICENSE DESTINATION licenses RENAME CyMCPSDK.txt COMPONENT CyHub)
 install(FILES ${sdl3_SOURCE_DIR}/LICENSE.txt DESTINATION licenses RENAME SDL3.txt COMPONENT CyHub)
@@ -131,11 +157,16 @@ install(FILES ${cyui_SOURCE_DIR}/third_party/imgui/LICENSE.txt DESTINATION licen
 install(FILES ${cyui_SOURCE_DIR}/third_party/stb/LICENSE DESTINATION licenses RENAME stb.txt COMPONENT CyHub)
 install(FILES ${cymcpsdk_SOURCE_DIR}/third_party/nlohmann/LICENSE.MIT DESTINATION licenses RENAME nlohmann-json.txt COMPONENT CyHub)
 install(FILES ${cymcpsdk_SOURCE_DIR}/third_party/httplib/LICENSE DESTINATION licenses RENAME cpp-httplib.txt COMPONENT CyHub)
+install(FILES ${cymcpsdk_SOURCE_DIR}/third_party/curl/COPYING DESTINATION licenses RENAME curl.txt COMPONENT CyHub)
 
 include(CTest)
 if(BUILD_TESTING)
   add_executable(CyHubTests tests/core.cpp)
   target_link_libraries(CyHubTests PRIVATE cyhub_core)
+  add_executable(CyHubMcpTests tests/mcp.cpp)
+  target_link_libraries(CyHubMcpTests PRIVATE cyhub_mcp)
+  add_test(NAME CyHubLocalMcp COMMAND CyHubMcpTests "${CMAKE_CURRENT_SOURCE_DIR}")
+  set_tests_properties(CyHubLocalMcp PROPERTIES TIMEOUT 45)
   if(WIN32)
     target_link_libraries(CyHubTests PRIVATE cyhub_packages miniz)
   endif()

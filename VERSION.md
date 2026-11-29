@@ -1,30 +1,23 @@
-# CyHub 0.4.0
+# CyHub 0.4.2
 
 [Français](VERSION.fr.md) · [README](README.md)
 
-**Status:** In development.
+**Status:** In development. Windows x64 and Linux x64 preview.
 
-[Windows x64 preview](https://github.com/MrMybal/CyHub/releases)
+[Downloads](https://github.com/MrMybal/CyHub/releases/tag/v0.4.2)
 
-## Included
+## Changes
 
-- CyModelHub recommended in the toolbar and catalog, with a guide for sharing local AI models through MCP.
-- Windows installer and verified GitHub self-updates, compact List and Cards modes, batch installs and richer project pages.
-- CyHub logo in the desktop window, catalog and Windows executable icon, with the same artwork in both READMEs.
-- Automatic Windows installation detection at startup, with an Installed apps view and GitHub update checks for known installed versions.
-- Installed status, version and source in the MCP catalog.
-- Recommended CyMCPHub card with direct offline installation of version 0.3.0, per-user updates and an MCP bridge for the bundled skills.
+- CyInstaller 0.1.0 in explicit GitHub mode: public GitHub, HTTPS and SHA-256, without a publisher signature or signing key.
+- Windows offline setup and complete portable archive; Linux `.run`, local `.deb` and complete portable archive. Portable payloads and matching engines accompany the release.
+- Portable settings, downloads and source checkouts stay under the copy's `UserData` folder. Its local updater works after moving the complete folder and preserves data during updates and rollback.
+- Separate Windows portable instances and installed settings; portable copies do not register Windows sign-in launch.
+- Catalog of 62 projects, including 24 CyInstaller application declarations; current CyMCPHub 0.3.5 manifest and Windows/Linux packages.
+- Bilingual CyDoc 0.2.0 manual, first-project tutorial, troubleshooting, MCP diagram and installation workflow graph.
+- Existing local HTTP/stdio MCP, Windows tray and legacy package service remain available.
 
-- Searchable CyUI catalog for applications, libraries, SDKs and extensions.
-- Project artwork where available.
-- English-first desktop interface with a saved English or French preference.
-- GitHub release checks, verified package installation and a Windows x64 update service.
-- CyMCPSDK stdio tools and bundled project skills.
-- English and French offline CyDoc manual, available from Help or F1.
+## Migration and limits
 
-## Current limitations
+An older Ed25519/root installation refuses an ordinary downgrade to GitHub mode. Back up data, uninstall the old installation keeping configuration/data, then use the new offline setup. See [the full migration guide](Documentation/Documentation.html#/en/installation/github-mode). Old unmanaged portable archives require a new portable extraction and explicit transfer of wanted settings/data.
 
-- Managed installs cover selected Windows x64 packages and installations created by CyHub.
-- Windows discovery covers registered apps, Start menu and desktop shortcuts, and common application folders. Portable apps stored elsewhere need a matching shortcut or registration to appear.
-- Release checks follow GitHub API limits. Private repositories require an existing `GH_TOKEN` with release access. Externally installed apps link to the publisher's release for updates.
-- The desktop code shares its SDL3 and MCP components across platforms. Linux and macOS builds, packaging and updater integration are pending.
+Online checks need public release assets and follow GitHub limits. Windows installation scanning and the legacy service remain Windows features. The `.deb` uses APT on a verified local package; no publisher APT repository is configured. Builds target Windows x64 and Ubuntu 24.04-compatible Linux x64; macOS and ARM are not distributed.

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/main/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "com.cyberalien.cymcphub",
+    "name": "CyMCPHub",
+    "publisher": "CyberAlien",
+    "description": {
+      "en": "Local MCP inventory, SDK and CLI discovery, skill library and AI assistant.",
+      "fr": "Inventaire MCP local, détection des SDK et CLI, bibliothèque de skills et assistant IA."
+    },
+    "icon": "assets/cymcphub.ico",
+    "license": "LICENSE"
+  },
+  "source": {
+    "github": "MrMybal/CyMCPHub"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyMCPHub.exe"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyMCPHub"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user"
+    ],
+    "default_scope": "user",
+    "default_dir": {
+      "user": "{programs}/CyMCPHub-CyInstaller"
+    },
+    "allow_custom_dir": true
+  },
+  "paths": {
+    "config": "{localappdata}/CyMCPHub/settings.json",
+    "data": "{localappdata}/CyMCPHub/skills",
+    "cache": "{localappdata}/CyMCPHub/cyinstaller-cache",
+    "logs": "{localappdata}/CyMCPHub/cyinstaller-logs",
+    "extra": [
+      {
+        "path": "{localappdata}/CyMCPHub/annotations.json",
+        "category": "data"
+      },
+      {
+        "path": "{localappdata}/CyMCPHub/mcp-service",
+        "category": "data"
+      },
+      {
+        "path": "{localappdata}/cymcphub/settings.json",
+        "category": "config"
+      },
+      {
+        "path": "{localappdata}/cymcphub/annotations.json",
+        "category": "data"
+      },
+      {
+        "path": "{localappdata}/cymcphub/skills",
+        "category": "data"
+      },
+      {
+        "path": "{localappdata}/cymcphub/mcp-service",
+        "category": "data"
+      }
+    ]
+  },
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "CyMCPHub",
+        "target": "{install_dir}/{app.main_executable}",
+        "icon": "{install_dir}/assets/cymcphub-logo.png"
+      }
+    ]
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "check_interval_hours": 24,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "mode": "github"
+  },
+  "portable": {
+    "windows": true,
+    "linux": true,
+    "config": "UserData",
+    "data": "UserData",
+    "cache": "UserData/cache",
+    "logs": "UserData/logs",
+    "preserve": [
+      "UserData"
+    ]
+  },
+  "linux_packages": {
+    "run": true,
+    "deb": {
+      "enabled": true,
+      "package": "cymcphub",
+      "maintainer": "Cyberalien <9800352+MrMybal@users.noreply.github.com>",
+      "depends": "libc6 (>= 2.38), libstdc++6 (>= 13), libcurl4t64, libx11-6",
+      "section": "utils",
+      "apt": {
+        "enabled": false
+      }
+    }
+  }
+}

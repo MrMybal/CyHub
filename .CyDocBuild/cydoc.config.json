@@ -1,6 +1,6 @@
 {
   "name": "CyHub",
-  "version": "0.4.0",
+  "version": "0.4.2",
   "defaultLocale": "en",
   "locales": [
     {
@@ -9,14 +9,16 @@
     },
     {
       "code": "fr",
-      "label": "Français"
+      "label": "FranÃ§ais"
     }
   ],
   "homePage": "overview",
   "content": "manual",
-  "assets": "../assets/screenshots",
+  "assets": "assets",
+  "logo": "assets/cyhub.png",
   "out": "../Documentation",
   "modules": [
-    "image"
+    "image",
+    "graph"
   ]
 }

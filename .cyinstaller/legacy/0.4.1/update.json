@@ -1,0 +1,48 @@
+{
+  "app_id": "mrmybal.cyhub",
+  "assets": {
+    "win-x64": {
+      "engine": {
+        "file": "cyinstall-win-x64.zip",
+        "sha256": "b7116a48cffd962b30af1eadf49b928ead2b4d90eba23c5cad9a96b1659b5c4c",
+        "size": 3558818
+      },
+      "payload": {
+        "file": "CyHub-0.4.1-win-x64.zip",
+        "installed_size": 14758899,
+        "sha256": "a192b7537082a5f3438b082a03996bfd644802aa8f440b661d580d4f8ba90e27",
+        "size": 8534820
+      },
+      "setup": {
+        "file": "CyHub-0.4.1-win-x64-setup.exe",
+        "sha256": "b0397cb8fe3dba06ca8a1221f5e2c128cf529dc8db555bf9acc5452de66fcb01",
+        "size": 22505472
+      }
+    }
+  },
+  "changelog": [
+    {
+      "date": "2026-11-26",
+      "notes": "- CyInstaller installs and updates CyHub through signed releases.\n- CyMCPSDK 0.7.5 adds local HTTP discovery and selectable access profiles. Free is the default.\n- Windows notification area, launch at sign-in and a title bar integrated into CyHub.\n- Public project catalog refresh and browser setup for Vidz Extracteur.",
+      "security": false,
+      "severity": "recommended",
+      "version": "0.4.1"
+    }
+  ],
+  "channel": "stable",
+  "engine": {
+    "min_protocol": 1,
+    "version": "0.1.0"
+  },
+  "manifest": {
+    "file": "cyinstaller.json",
+    "sha256": "a6b0f402656726043a871a53a1e17eb82d4890aa5ea140ef1265d982943fe4fc",
+    "size": 1534
+  },
+  "release_url": "https://github.com/MrMybal/CyHub/releases/tag/v0.4.1",
+  "released_at": "2026-11-26T22:44:22Z",
+  "schema_version": 1,
+  "security": false,
+  "severity": "recommended",
+  "version": "0.4.1"
+}

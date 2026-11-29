@@ -118,8 +118,7 @@ std::string package_entry(const Package& package, std::string_view tag) {
 }
 
 Project self_update_project() {
-    return {"cyhub", "CyHub", "", "", "", "MrMybal/CyHub",
-            Package{"CyHub-Setup-windows-x64.exe", "CyHub.exe"}, "", true};
+    return {"cyhub", "CyHub", "", "", "", "MrMybal/CyHub"};
 }
 
 std::optional<Release> parse_release(const Project& project, const Json& data) {
@@ -135,13 +134,22 @@ std::optional<Release> parse_release(const Project& project, const Json& data) {
         release.url += "/tag/" + encoded_tag(tag);
     const auto v = version(tag);
     const bool plugin = download_only(project);
-    if ((!project.windows_x64 && !plugin) || !v || !supports_packages())
+    const auto& extension = project.browser_extension;
+    const bool desktop_asset = supports_packages() && (plugin || project.windows_x64);
+    if ((!desktop_asset && !extension) || !v)
         return release;
 
+    const auto chromium = extension ? replace_version(extension->chromium, v->label) : "";
+    const auto firefox = extension ? replace_version(extension->firefox, v->label) : "";
     for (const auto& item : data.at("assets")) {
         const auto name = item.value("name", "");
-        if (!url_token(name) || item.value("state", "") != "uploaded" ||
-            (plugin ? !fold(name).ends_with(".zip") : name != replace_version(project.windows_x64->asset, v->label)))
+        if (!url_token(name) || item.value("state", "") != "uploaded")
+            continue;
+        auto* target = name == chromium ? &release.chromium_extension : name == firefox ? &release.firefox_extension : nullptr;
+        if (!target && desktop_asset && (plugin ? fold(name).ends_with(".zip") :
+                                         name == replace_version(project.windows_x64->asset, v->label)))
+            target = &release.asset;
+        if (!target || *target)
             continue;
         const auto expected_url = project.url() + "/releases/download/" + encoded_tag(tag) + "/" + encoded_tag(name);
         const auto digest = item.contains("digest") && item["digest"].is_string()
@@ -149,12 +157,13 @@ std::optional<Release> parse_release(const Project& project, const Json& data) {
         const auto size = item.value("size", std::uint64_t{0});
         if (item.value("browser_download_url", "") == expected_url && digest.starts_with("sha256:") &&
             valid_digest(digest.substr(7)) && size > 0 && size <= max_archive_size) {
-            release.asset = Asset{name, expected_url, digest.substr(7), size};
+            *target = Asset{name, expected_url, digest.substr(7), size};
             const auto id = item.value("id", std::uint64_t{0});
             if (id)
-                release.asset->api_url = "https://api.github.com/repos/" + project.repo +
+                (*target)->api_url = "https://api.github.com/repos/" + project.repo +
                     "/releases/assets/" + std::to_string(id);
-            break;
+            if (!extension || (!desktop_asset && release.chromium_extension && release.firefox_extension))
+                break;
         }
     }
     return release;
@@ -185,7 +194,7 @@ Json fetch_release_json(const Project& project, std::string_view route, const Ca
 
 std::optional<Release> latest_release(const Project& project, const Cancellation& cancel,
                                       std::string_view github_token) {
-    if (project.repo.empty())
+    if (project.repo.empty() || source_library(project))
         return std::nullopt;
     const auto data = fetch_release_json(project, project.include_prerelease ? "/releases?per_page=10" :
         "/releases/latest", cancel, github_token);
@@ -201,7 +210,7 @@ std::optional<Release> latest_release(const Project& project, const Cancellation
 }
 
 std::vector<Release> release_history(const Project& project, const Cancellation& cancel) {
-    if (project.repo.empty())
+    if (project.repo.empty() || source_library(project))
         return {};
     auto source = project;
     source.include_prerelease = true;
@@ -227,8 +236,10 @@ std::string github_project_token(const Project& project) {
 }
 
 std::optional<Release> discover_release(const Project& project, const Cancellation& cancel) {
+    if (project.installer || source_library(project))
+        return {};
     const auto token = github_project_token(project);
-    if (is_companion(project) || project.id == "cyhub" || download_only(project))
+    if (is_companion(project) || download_only(project))
         return latest_release(project, cancel, token);
     auto release = latest_release(project, cancel);
     if (!release && !token.empty() && !cancel.cancelled()) {

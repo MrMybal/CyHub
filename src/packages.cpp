@@ -314,7 +314,7 @@ fs::path download_release_file(const Project& project, const Release& release,
     const auto response = download_asset(*release.asset, cancel, [&](const char* bytes, std::size_t count) {
         output.write(bytes, static_cast<std::streamsize>(count));
         return static_cast<bool>(output);
-    }, github_project_token(project));
+    }, project.browser_extension ? std::string{} : github_project_token(project));
     output.close();
     if (response.status != 200 || !output)
         throw std::runtime_error("Download incomplete or refused (HTTP " + std::to_string(response.status) + ").");
@@ -331,35 +331,33 @@ fs::path download_release_file(const Project& project, const Release& release,
     return final;
 }
 
-void launch_self_installer(const fs::path& installer, const Asset& asset) {
-    if (asset.name != self_update_project().windows_x64->asset || installer.extension() != L".exe")
-        throw std::runtime_error("The Windows package cannot be verified.");
-    const auto process_dir = executable_directory();
-    wchar_t registered[32768]{};
-    DWORD bytes = sizeof(registered);
-    const auto key = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{822B880C-CFA7-44BD-9EA4-D69930730C53}_is1";
-    const auto entry = RegGetValueW(HKEY_LOCAL_MACHINE, key, L"InstallLocation",
-                                   RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, nullptr, registered, &bytes);
-    auto system_directory = fs::path(registered);
-    if (!system_directory.has_filename())
-        system_directory = system_directory.parent_path();
-    const bool system_scope = _wcsicmp(process_dir.c_str(), managed_root().parent_path().c_str()) == 0 ||
-        (entry == ERROR_SUCCESS && _wcsicmp(process_dir.c_str(), system_directory.c_str()) == 0);
-    const HANDLE file = CreateFileW(installer.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
-                                    FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
-    if (file == INVALID_HANDLE_VALUE)
-        throw std::runtime_error("Could not open the verified installer.");
-    struct CloseFile { HANDLE handle; ~CloseFile() { CloseHandle(handle); } } lock{file};
-    FILE_ATTRIBUTE_TAG_INFO info{};
-    if (!GetFileInformationByHandleEx(file, FileAttributeTagInfo, &info, sizeof(info)) ||
-        (info.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
-        throw std::runtime_error("Could not open the verified installer.");
-    check_asset(installer, asset);
-    // The installer remembers its registered directory. Portable copies use the normal wizard.
-    const wchar_t* parameters = system_scope ? L"/ALLUSERS" : L"/CURRENTUSER";
-    const auto result = ShellExecuteW(nullptr, L"open", installer.c_str(), parameters, process_dir.c_str(),
-                                     SW_SHOWNORMAL);
-    if (reinterpret_cast<INT_PTR>(result) <= 32)
-        throw std::runtime_error("Could not launch the verified installer.");
+fs::path prepare_browser_extension(const Project& project, const Asset& asset, Browser browser,
+                                   const fs::path& root, const Cancellation& cancel) {
+    const bool firefox = browser == Browser::firefox;
+    if (!root.is_absolute() || !project.browser_extension || !valid_digest(asset.sha256) || !valid_id(project.id) ||
+        !portable_path(project.id) || !asset.name.ends_with(firefox ? ".xpi" : ".zip"))
+        throw std::runtime_error("The browser extension package cannot be verified.");
+
+    const auto base = root / project.id / (firefox ? "Firefox" : "Chromium");
+    fs::create_directories(base);
+    GUID id{};
+    wchar_t unique[40]{};
+    if (FAILED(CoCreateGuid(&id)) || !StringFromGUID2(id, unique, ARRAYSIZE(unique)))
+        throw std::runtime_error("Could not create the download file.");
+    Scratch staging{base / unique};
+    const auto archive = download_release_file(project, Release{"", "", asset}, staging.path, cancel);
+    const auto destination = base / (firefox ? asset.sha256 + ".xpi" : asset.sha256);
+    if (firefox) {
+        publish_path(archive, destination, MOVEFILE_REPLACE_EXISTING, "Could not prepare the browser extension");
+    } else {
+        const auto extracted = staging.path / "extension";
+        extract_archive(archive, extracted, cancel);
+        if (!fs::is_regular_file(extracted / "manifest.json"))
+            throw std::runtime_error("The browser extension is missing its manifest.");
+        if (!fs::is_regular_file(destination / "manifest.json"))
+            publish_path(extracted, destination, 0, "Could not prepare the browser extension");
+    }
+    return destination;
 }
+
 }

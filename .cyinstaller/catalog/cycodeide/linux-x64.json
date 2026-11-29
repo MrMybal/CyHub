@@ -1,0 +1,137 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/410d520f2f7298f61f8046b27d1e7ce0f338a37a/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "mrmybal.cycodeide",
+    "name": "CyCodeIDE",
+    "file_name": "CyCodeIDE",
+    "publisher": "Cyberalien",
+    "description": {
+      "en": "Native development environment for your code",
+      "fr": "Environnement de développement natif pour votre code"
+    },
+    "homepage": "https://github.com/MrMybal/CyCodeIDE",
+    "icon": "assets/CyCode.ico",
+    "license": "assets/LICENSE.txt"
+  },
+  "source": {
+    "github": "MrMybal/CyCodeIDE"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyCodeIDE.exe",
+      "min_os": "10.0.17763"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyCodeIDE"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user"
+    ],
+    "default_scope": "user",
+    "default_dir": {
+      "user": "{programs}/CyCodeIDE-CyInstaller"
+    },
+    "allow_custom_dir": true,
+    "launch_after_install": false
+  },
+  "paths": {
+    "config": "{appdata}/Cyberalien/CyCodeIDE-CyInstaller/config",
+    "data": "{localappdata}/Cyberalien/CyCodeIDE-CyInstaller/data",
+    "cache": "{localappdata}/Cyberalien/CyCodeIDE-CyInstaller/cache",
+    "logs": "{localappdata}/Cyberalien/CyCodeIDE-CyInstaller/logs",
+    "extra": [
+      {
+        "path": "{install_dir}/data",
+        "category": "data"
+      }
+    ]
+  },
+  "files": {
+    "mutable": [],
+    "exclude": [
+      "data/**",
+      "runtime/**",
+      ".git/**",
+      "CyCodeIDEUpdater.exe",
+      "manifest.json"
+    ]
+  },
+  "options": [
+    {
+      "id": "desktop_shortcut",
+      "type": "bool",
+      "label": {
+        "en": "Desktop shortcut",
+        "fr": "Raccourci sur le bureau"
+      },
+      "default": false
+    }
+  ],
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "{app.name}",
+        "target": "{install_dir}/{app.main_executable}"
+      },
+      {
+        "location": "desktop",
+        "name": "{app.name}",
+        "target": "{install_dir}/{app.main_executable}",
+        "option": "desktop_shortcut"
+      }
+    ]
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "stable",
+    "check_interval_hours": 24,
+    "auto_download": false,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "mode": "github"
+  },
+  "processes": {
+    "close_strategy": "graceful",
+    "graceful_timeout_s": 120,
+    "extra_names": []
+  },
+  "portable": {
+    "windows": true,
+    "linux": true,
+    "config": "data/settings",
+    "data": "data",
+    "cache": "data/cache",
+    "logs": "data/logs",
+    "preserve": [
+      "profiles"
+    ]
+  },
+  "linux_packages": {
+    "run": true,
+    "deb": {
+      "enabled": true,
+      "package": "cycodeide",
+      "maintainer": "Cyberalien <9800352+MrMybal@users.noreply.github.com>",
+      "section": "devel",
+      "depends": "libc6 (>= 2.39), libstdc++6, libgl1, libx11-6, libxext6, libxrandr2, libxcursor1, libxi6, libxfixes3, libxkbcommon0, libcurl4t64",
+      "apt": {
+        "enabled": false
+      }
+    }
+  }
+}

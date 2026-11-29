@@ -1,0 +1,49 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/main/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "mrmybal.cyinsights",
+    "name": "CyInsights",
+    "file_name": "CyInsights",
+    "publisher": "CyberAlien",
+    "description": {"en": "Unreal Engine trace analysis and Quest GPU profiling", "fr": "Analyse de traces Unreal Engine et profilage GPU Quest"},
+    "homepage": "https://mrmybal.github.io/CyInsights/",
+    "icon": "assets/cyinsights.ico",
+    "license": "assets/LICENSE.txt"
+  },
+  "source": {"github": "MrMybal/CyInsights"},
+  "platforms": {"windows": {"archs": ["x64"], "min_os": "10.0.17763", "main_executable": "CyInsightsApp.exe"}},
+  "install": {
+    "scopes": ["user"], "default_scope": "user",
+    "default_dir": {"user": "{programs}/CyInsights-CyInstaller"},
+    "allow_custom_dir": true, "launch_after_install": true
+  },
+  "paths": {
+    "config": "{localappdata}/CyInsights", "data": "{localappdata}/CyInsights",
+    "cache": "{localappdata}/CyInsights/Cache", "logs": "{localappdata}/CyInsights/Logs"
+  },
+  "files": {"mutable": []},
+  "options": [
+    {"id": "desktop_shortcut", "type": "bool", "label": {"en": "Desktop shortcut", "fr": "Raccourci sur le bureau"}, "default": false},
+    {"id": "associate_files", "type": "bool", "label": {"en": "Associate Unreal traces and CyInsights captures", "fr": "Associer les traces Unreal et les captures CyInsights"}, "default": false}
+  ],
+  "prerequisites": [],
+  "integration": {
+    "shortcuts": [
+      {"location": "start_menu", "name": "CyInsights (CyInstaller)", "target": "{install_dir}/CyInsightsApp.exe"},
+      {"location": "desktop", "name": "CyInsights (CyInstaller)", "target": "{install_dir}/CyInsightsApp.exe", "option": "desktop_shortcut"}
+    ],
+    "file_associations": [
+      {"extension": ".utrace", "prog_id": "CyInsights.ManagedTrace", "description": "Unreal trace", "icon": "{install_dir}/CyInsightsApp.exe,0", "command": "\"{install_dir}/CyInsightsApp.exe\" \"%1\"", "option": "associate_files"},
+      {"extension": ".cycapture", "prog_id": "CyInsights.ManagedTrace", "description": "CyInsights capture", "icon": "{install_dir}/CyInsightsApp.exe,0", "command": "\"{install_dir}/CyInsightsApp.exe\" \"%1\"", "option": "associate_files"}
+    ]
+  },
+  "processes": {"close_strategy": "ask", "graceful_timeout_s": 15, "extra_names": []},
+  "legacy": {
+    "detect": [{"type": "registry_key", "key": "HKCU/Software/Microsoft/Windows/CurrentVersion/Uninstall/CyInsights"}],
+    "actions": []
+  },
+  "update": {"channels": ["stable", "beta"], "default_channel": "stable", "check_interval_hours": 24, "auto_download": false, "confirm_startup": true, "confirm_attempts": 3},
+  "portable": {"windows": true, "linux": false, "config": "Data", "data": "Data", "cache": "Data/Cache", "logs": "Data/Logs", "preserve": ["Data"]},
+  "signing": {"mode": "github"}
+}
