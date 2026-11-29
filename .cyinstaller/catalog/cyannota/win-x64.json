@@ -36,8 +36,8 @@
     ],
     "default_scope": "user",
     "default_dir": {
-      "user": "{programs}/CyAnnota-CyInstaller",
-      "machine": "{programfiles}/CyAnnota-CyInstaller"
+      "user": "{programs}/CyAnnota",
+      "machine": "{programfiles}/CyAnnota"
     },
     "allow_custom_dir": true,
     "launch_after_install": true

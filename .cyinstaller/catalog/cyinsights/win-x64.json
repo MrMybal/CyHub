@@ -15,7 +15,7 @@
   "platforms": {"windows": {"archs": ["x64"], "min_os": "10.0.17763", "main_executable": "CyInsightsApp.exe"}},
   "install": {
     "scopes": ["user"], "default_scope": "user",
-    "default_dir": {"user": "{programs}/CyInsights-CyInstaller"},
+    "default_dir": {"user": "{programs}/CyInsights"},
     "allow_custom_dir": true, "launch_after_install": true
   },
   "paths": {
@@ -30,8 +30,8 @@
   "prerequisites": [],
   "integration": {
     "shortcuts": [
-      {"location": "start_menu", "name": "CyInsights (CyInstaller)", "target": "{install_dir}/CyInsightsApp.exe"},
-      {"location": "desktop", "name": "CyInsights (CyInstaller)", "target": "{install_dir}/CyInsightsApp.exe", "option": "desktop_shortcut"}
+      {"location": "start_menu", "name": "CyInsights", "target": "{install_dir}/CyInsightsApp.exe"},
+      {"location": "desktop", "name": "CyInsights", "target": "{install_dir}/CyInsightsApp.exe", "option": "desktop_shortcut"}
     ],
     "file_associations": [
       {"extension": ".utrace", "prog_id": "CyInsights.ManagedTrace", "description": "Unreal trace", "icon": "{install_dir}/CyInsightsApp.exe,0", "command": "\"{install_dir}/CyInsightsApp.exe\" \"%1\"", "option": "associate_files"},

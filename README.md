@@ -52,6 +52,8 @@ Start with the [first-project tutorial](Documentation/Documentation.html#/en/qui
 
 Run the `*-win-x64-setup.exe` from the CyHub release for a Windows installation managed by CyInstaller. The setup supports your Windows account or all users. For a portable copy, extract the complete `*-portable.zip`, including its updater and `UserData` profile. The Windows distribution includes the [Microsoft Visual C++ x64 runtime](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist).
 
+Windows and Linux `.run` setups propose a folder named **CyHub** and let you choose another location with suitable permissions. Program Files is optional. Existing installations keep their registered location; see [supported relocation and legacy migration](Documentation/Documentation.html#/en/installation/migration). The native `.deb` keeps `/opt/mrmybal.cyhub`.
+
 On Linux x64, run `chmod +x CyHub-0.4.2-linux-x64-setup.run`, then `./CyHub-0.4.2-linux-x64-setup.run`. CyInstaller adds CyHub to the application menu and defaults to a per-user installation.
 
 CyHub starts in English. **Settings** in the sidebar saves the language, download folder and GitHub startup check. Use **Help** or **F1** to open the offline manual.

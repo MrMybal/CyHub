@@ -12,7 +12,8 @@
 - Setup Windows hors ligne et archive portable complète ; `.run`, `.deb` local et archive portable complète Linux. Les payloads portables et moteurs correspondants accompagnent la release.
 - Les réglages, téléchargements et copies de sources portables restent sous `UserData` dans chaque copie. Son updater local fonctionne après déplacement du dossier complet et préserve les données pendant les mises à jour et retours arrière.
 - Instances portables Windows et réglages installés séparés ; les copies portables n’enregistrent pas de lancement à l’ouverture de session.
-- Catalogue de 62 projets, dont 24 déclarations d’applications CyInstaller ; manifeste CyMCPHub 0.3.5 et paquets Windows/Linux actualisés.
+- Catalogue de 62 projets, dont 31 déclarations d’applications CyInstaller publiées et les applications CyTools ; manifeste CyMCPHub 0.3.5 et paquets Windows/Linux actualisés.
+- Le paquetage 0.4.2 corrigé propose le dossier CyHub et conserve le choix de l’emplacement, avec les mêmes binaires natifs validés. Les installations existantes gardent leur chemin enregistré.
 - Manuel bilingue CyDoc 0.2.0, tutoriel du premier projet, dépannage, schéma MCP et graphe des parcours d’installation.
 - MCP local HTTP/stdio, zone de notification Windows et ancien service de paquets conservés.
 

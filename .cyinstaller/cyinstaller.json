@@ -37,8 +37,8 @@
     ],
     "default_scope": "user",
     "default_dir": {
-      "user": "{programs}/CyHub-CyInstaller",
-      "machine": "{programfiles}/CyHub-CyInstaller"
+      "user": "{programs}/CyHub",
+      "machine": "{programfiles}/CyHub"
     },
     "allow_custom_dir": true,
     "launch_after_install": false

@@ -38,9 +38,6 @@
       "user"
     ],
     "default_scope": "user",
-    "default_dir": {
-      "user": "{programs}/CyCodeReader-CyInstaller"
-    },
     "allow_custom_dir": true,
     "launch_after_install": true
   },
@@ -68,12 +65,12 @@
     "shortcuts": [
       {
         "location": "start_menu",
-        "name": "CyCodeReader (CyInstaller)",
+        "name": "CyCodeReader",
         "target": "{install_dir}/{app.main_executable}"
       },
       {
         "location": "desktop",
-        "name": "CyCodeReader (CyInstaller)",
+        "name": "CyCodeReader",
         "target": "{install_dir}/{app.main_executable}",
         "option": "desktop_shortcut"
       }

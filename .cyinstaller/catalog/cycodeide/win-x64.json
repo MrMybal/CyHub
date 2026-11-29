@@ -38,7 +38,7 @@
     ],
     "default_scope": "user",
     "default_dir": {
-      "user": "{programs}/CyCodeIDE-CyInstaller"
+      "user": "{programs}/{app.name}"
     },
     "allow_custom_dir": true,
     "launch_after_install": false

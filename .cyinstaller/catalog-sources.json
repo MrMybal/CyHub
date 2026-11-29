@@ -1,34 +1,7 @@
 {
   "checkedOn": "2026-11-29",
+  "releaseIndexSHA256": "5042bd76fda95111a63095adf2e36029a443075b573c4c6f2276c6f657289b3b",
   "sources": [
-    {
-      "projectId": "cydoc",
-      "repository": "MrMybal/CyDoc",
-      "release": "https://github.com/MrMybal/CyDoc/releases/tag/v0.2.1",
-      "version": "0.2.1",
-      "prerelease": false,
-      "signingMode": "github",
-      "manifestSHA256": "a40787b4b11c6ef30ce544f7d181bc8485b436f098893968cc38b83db34a5a40",
-      "updateSHA256": "77fe5f8957bb98feffd3bc57d934f364a438a9f5a85154477d3b97dbbec30f1d",
-      "platforms": [
-        "win-x64",
-        "linux-x64"
-      ]
-    },
-    {
-      "projectId": "cydecompilator",
-      "repository": "MrMybal/CyDecompilator",
-      "release": "https://github.com/MrMybal/CyDecompilator/releases/tag/v1.5.5",
-      "version": "1.5.5",
-      "prerelease": false,
-      "signingMode": "github",
-      "manifestSHA256": "b70430ada133564a07f92d27bcf606c6a830566a7f9bef6142d8a7762b0fc493",
-      "updateSHA256": "3802d7dcb82d7c678e12f1daa6af57df14ce78c618034aa76985c7a61e0b6f22",
-      "platforms": [
-        "win-x64",
-        "linux-x64"
-      ]
-    },
     {
       "projectId": "cy3dview",
       "repository": "MrMybal/Cy3DView",
@@ -36,11 +9,11 @@
       "version": "0.8.0",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "605c6d859dca6cbb289f63504abbbcf332c34db16b73a035e251f81ada608381",
-      "updateSHA256": "262abbb6d611753e303b8a36be04c24f0793dd01069602f511a958466ba25ebd",
+      "manifestSHA256": "a1e49215769288220bfee7516f70e32e90d29743669c845c93484b4d90f269fe",
+      "updateSHA256": "ca60b07addba54d1738771337e92bc67122ed2f2d8b962558cdec60bc121cb3f",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -50,11 +23,39 @@
       "version": "0.4.6",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "84456b6bdbbf398126b4f2333488f239a4c8dde342b7bdce66dc89cbd99ad13c",
-      "updateSHA256": "fbf2bdc16c86d908508adb3c832065688402666943dba0e9a9028ab71b68fbec",
+      "manifestSHA256": "d5ebdf2b1048075203e4bb2e14814978ed983c75f06cb0e93f4f0fa57d6ae180",
+      "updateSHA256": "2d91c22355dd2d82abde4d8e603947595529d6ecdddb9cfa9c454b78ba753a38",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cycodeide",
+      "repository": "MrMybal/CyCodeIDE",
+      "release": "https://github.com/MrMybal/CyCodeIDE/releases/tag/v0.2.6",
+      "version": "0.2.6",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "746fd8249d024532fe1b6173d69715ac16762486a14683dfdcb09cb70939c2b5",
+      "updateSHA256": "3dadd216fc71804840db1622cec929eed5ee14c68f9c3d35e152f27814e759b1",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cycodereader",
+      "repository": "MrMybal/CyCodeReader",
+      "release": "https://github.com/MrMybal/CyCodeReader/releases/tag/v0.1.11",
+      "version": "0.1.11",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "93e4a1ef4450caa449f8bac9babc2889ce940b8d342608b7e55ecb23923bff94",
+      "updateSHA256": "c03e02d369052369ed7d49c48f1fefd8f2f6b2b303d156319551ce8111c14ee6",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -64,11 +65,39 @@
       "version": "0.79.2",
       "prerelease": true,
       "signingMode": "github",
-      "manifestSHA256": "dcc32cc799736c54a2007a5696f8cda5a5d9b09313cd5f4aa66462f544ce90ef",
-      "updateSHA256": "0d024aac68b1ebf794af1c0ebf26a5d9eab84b2fd2428c4396d243dc0b6dfa6f",
+      "manifestSHA256": "164f0d5b21f822686a0f73e371481c04940d587439a52f93e4a2e30d07c1ec2a",
+      "updateSHA256": "f18c847ff3ca1eb59afb00dc67e8d34ec838583b95c13707b635ac95eb4d510d",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cydecompilator",
+      "repository": "MrMybal/CyDecompilator",
+      "release": "https://github.com/MrMybal/CyDecompilator/releases/tag/v1.5.6",
+      "version": "1.5.6",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "b70430ada133564a07f92d27bcf606c6a830566a7f9bef6142d8a7762b0fc493",
+      "updateSHA256": "930b631e36c4408a0656fd801dafee7caddfa41f980ef01c5cf52beba335a2f8",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cydoc",
+      "repository": "MrMybal/CyDoc",
+      "release": "https://github.com/MrMybal/CyDoc/releases/tag/v0.2.1",
+      "version": "0.2.1",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "03f95ada3be706a73fea0fc6c65df5fe661f7229c3be0c0ff1b57d2f94b2bae3",
+      "updateSHA256": "318e0c30703cd8eaa8f8dfa16287a5e2219f1cbf5adc87a91ee7b0a2d32155f1",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -78,8 +107,8 @@
       "version": "2.0.0-alpha.48",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "7ce0154e8c8700aceb836d8895d2060dff2bb3f589b9d1d6621b73809f0b17dc",
-      "updateSHA256": "229a4361fe01f98950738552a24fba49bb27c99fd29d72d552d250848470c7fb",
+      "manifestSHA256": "82cf9b3aeffe864304cab0636b0d51c70fb33cc9ed0e37ce3bcac4380036859a",
+      "updateSHA256": "44657a42769530764c4233f3851c737394f80665ff88243c859a92887c8d9966",
       "platforms": [
         "win-x64"
       ]
@@ -91,8 +120,8 @@
       "version": "0.5.3",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "800e04ab0bd61ddce358294be54e271a38f2b5859ecfca9fe53e70267b0b3451",
-      "updateSHA256": "d7f734818784f5eccc2941be06b378c21f60cea68e901b2b1bbd848a07020a19",
+      "manifestSHA256": "5575775b8f42d4a4b1fafde83178199d5b0f0085baf80db892f812fbbf04ed68",
+      "updateSHA256": "9eb0ceedea77dbf687395779b58e000b4f5cc7b00c9db222d9e9a5a12adc260f",
       "platforms": [
         "win-x64"
       ]
@@ -104,11 +133,11 @@
       "version": "1.12.0",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "ae39adc5e058caa70c06bde341f5c2b9b2832e7fcfb720a58e520486d50f00e6",
-      "updateSHA256": "53c97d5b4a4561b26fe4895076ab0a64f951a7d6dd1d86e671758f746790afb6",
+      "manifestSHA256": "91c8da2a0e9de79df02b00bb8c0fe5964c7cd00ba37a13b92adf62c028e2f90e",
+      "updateSHA256": "849a9d5ecfb75e0653e6208f632b81079638a2c9fe69674b374d1fbec8dc7f96",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -118,11 +147,11 @@
       "version": "0.1.8",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "962ffc13181cd76470c7457360dc60029ccb8c43dabad25bc578c6662a04a82c",
-      "updateSHA256": "0349ea5f987d6a92bb691e8eaf6a03f9dc312f4c1665f7994220b52cd6a3186a",
+      "manifestSHA256": "b12c4d72bea0cab4b66989d1503d784a3ca01388875a674ff8492193f0c943b9",
+      "updateSHA256": "6bec13f90ace86bf00727f00a881998994a5a469d4cf5f8f0fb4618b58c85077",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -132,11 +161,11 @@
       "version": "0.1.38",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "654b71c872b8e8941e088f22a4de7f5b5e75bce379d0288b18eed27221f0bfb5",
-      "updateSHA256": "b5a1dec0c4e206e54f6e71c17be7781db3088c82f3928cd9a934132a15fc970e",
+      "manifestSHA256": "11d936decec044b8a00e3e344696230965b3673aa09c3c180122ed177a82748e",
+      "updateSHA256": "811bce2e76954bc16c8a69013913491934086e36c7645afaa28f857cf8e1a446",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -146,11 +175,11 @@
       "version": "0.5.0",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "c9aa2c118ed429cd4e4ab8dd35038756a9930d3abe565162af1fb1bebb95ab9f",
-      "updateSHA256": "e17410e06b9135e458c6ba82a4c8bca0126d3c7e43261a95715ffbee6d5f6659",
+      "manifestSHA256": "d19cdc7434e5af706e79029c43f339e30f6852e3519cf4f1fefbe63c22906a8c",
+      "updateSHA256": "e6c50ea17dc09a053719e26ce22823271f2d6aeee9ac42fd029253bc256b1b59",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -160,8 +189,8 @@
       "version": "0.12.0",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "c61e6a4b6091bfb3cfe83c63851850c9727a4d6a9161d266940e3e0fbbf2c742",
-      "updateSHA256": "076ece9ad076535f9bcbea1cc349c6c780cbbc879b84f7e30e030a9ed1e0ef31",
+      "manifestSHA256": "968011c17472da2682a01dd36ff347eddf6af99b8a1f96a3d13f48828b166359",
+      "updateSHA256": "72b3096ff929b0d17bb83b67cf274744784a3594971604b36ccc1c7132009595",
       "platforms": [
         "win-x64"
       ]
@@ -173,11 +202,95 @@
       "version": "0.1.0-alpha.20261128",
       "prerelease": true,
       "signingMode": "github",
-      "manifestSHA256": "730a91cd0c0a340caa30f15b5f76cb37e48b552db9aed295fb178193d0ecce45",
-      "updateSHA256": "3825fb5c2c6c7c3d4c8479e0f3ff9ea4097b1bef85ca5c4847ea90c0c78e346a",
+      "manifestSHA256": "824586c37c5431830d47fdc14cc9798f0c72bcc1cceb7077035bac0158efaa95",
+      "updateSHA256": "c414095ce7c32f5d7ea5a3b440746d1211341c56df5b687d6c8dd1cafe47ff0d",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cytools_audiolibrary",
+      "repository": "MrMybal/CyTools_AudioLibrary",
+      "release": "https://github.com/MrMybal/CyTools_AudioLibrary/releases/tag/v0.1.9",
+      "version": "0.1.9",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "dd898d948b1cb610b6347829dccddac866c23deaf5a1233a357227c5686bebb2",
+      "updateSHA256": "8d3279bb87b7fd94e5c7f79d35944ef137efc51b1cc8863096c916497f787b21",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cytools_audiostudio",
+      "repository": "MrMybal/CyTools_AudioStudio",
+      "release": "https://github.com/MrMybal/CyTools_AudioStudio/releases/tag/v0.1.9",
+      "version": "0.1.9",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "54f7eeeef7c6d33cbcd9dfc4ba1fac6f1adce80795615f4fbb7a481a3a780923",
+      "updateSHA256": "a5275db81fbcc80d84807dc1c79e1a3a0fa5e68d69dec3d180395e19a1d242c5",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cytools_imagestudio",
+      "repository": "MrMybal/CyTools_ImageStudio",
+      "release": "https://github.com/MrMybal/CyTools_ImageStudio/releases/tag/v0.2.2",
+      "version": "0.2.2",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "b37288e68529cd3f35412ced53ded70d580961737a3c7ab7781c4521b86977ec",
+      "updateSHA256": "ae7c1c4ee4c56162d969024b7683294e7c8bf16bb8304a3a1084d0943464f7be",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cytools_meshstudio",
+      "repository": "MrMybal/CyTools_MeshStudio",
+      "release": "https://github.com/MrMybal/CyTools_MeshStudio/releases/tag/v0.1.8",
+      "version": "0.1.8",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "5b32028f8d025337a3f84777ee3875cb394c4fa57bb6183a8eac1240c5383f56",
+      "updateSHA256": "0173b0c1a89eed5d2b7c26a145a47a8dd7010cba81a153c851b2f267cc19597b",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cytools_subtitle",
+      "repository": "MrMybal/CyTools_Subtitle",
+      "release": "https://github.com/MrMybal/CyTools_Subtitle/releases/tag/v0.7.6",
+      "version": "0.7.6",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "9b1e5bd9f4942f2523c70447174ade8300494bd6b05af074a69e089f182cdbe8",
+      "updateSHA256": "d5030e3e84cf9af2ae43b681e876c7acebfd9d92ca0ff8696b63327fb6a65c45",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cytools_videostudio",
+      "repository": "MrMybal/CyTools_VideoStudio",
+      "release": "https://github.com/MrMybal/CyTools_VideoStudio/releases/tag/v0.3.2",
+      "version": "0.3.2",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "22bb3924834c5bb59358c144b534d17078c73e00d0bd1870e0d6afa55efa49cd",
+      "updateSHA256": "87c275d6370d69997efd50b56992e03a74ae06ed62da447fc8ad16d04b1d99b6",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -187,11 +300,25 @@
       "version": "0.15.0-alpha.4",
       "prerelease": true,
       "signingMode": "github",
-      "manifestSHA256": "c97ef1c007c1b49b3122a74280872bd12bbe7a581e56f5ee743dab62229d5bcb",
-      "updateSHA256": "dea0192b4d4276213b55ca78016f4c3c7d9f39a6bda82eb242e9ae99fbf70732",
+      "manifestSHA256": "6cba3c4fe249b62a034ac4769bb078d4c134a3c70294c522073a8232880c21d2",
+      "updateSHA256": "40d2adc557f0b14531303b7edb7daf196129dc7eb1426e1a5220d57b5cde7bfa",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cyaicodex",
+      "repository": "MrMybal/CyAICodex",
+      "release": "https://github.com/MrMybal/CyAICodex/releases/tag/v0.10.0",
+      "version": "0.10.0",
+      "prerelease": false,
+      "signingMode": "ed25519",
+      "manifestSHA256": "70fbd099ffd617e2c2f35cd62b893c588b6b507a950a915ff3f0ccdc5b83ff8e",
+      "updateSHA256": "5edd68974bbaf315257001d3b82e8ee2cf3d4ebc2b0e4acaf64cdd95f754a45a",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -201,11 +328,25 @@
       "version": "0.4.0",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "46066ad40817c2a19008fa9874e66ea8377bd5645c123aca67fa5618b14ea618",
-      "updateSHA256": "a7342291d98dbc9238f30ca9c57e14bdbec9be95b854f574706fbf6f5d95bada",
+      "manifestSHA256": "3da3a19a5a36b43455187b60f8c26812530738803d6e833c9993f32ded120226",
+      "updateSHA256": "87005f51b05dd1920cd0a4e95152f9dacb3f81ef5f1150255ff6a7580525fff3",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cymcphub",
+      "repository": "MrMybal/CyMCPHub",
+      "release": "https://github.com/MrMybal/CyMCPHub/releases/tag/v0.3.5",
+      "version": "0.3.5",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "b86615b54fd3286a5eb75a6b8246f26e9b47d82e69d9c2730dada0de4dc18035",
+      "updateSHA256": "ea61867c95c196fcaad4308ae769e26dce2f64865d53fec393bf4600b8c9ce62",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -215,11 +356,53 @@
       "version": "0.1.4",
       "prerelease": false,
       "signingMode": "github",
-      "manifestSHA256": "4aa668474dac2ef14c1831eb55553ad413091099de7b0e8b90ab4ea1972d8284",
-      "updateSHA256": "e7eec5a2bb18a11e218a6326232443d55d077c001391e15c96fc34af781379f1",
+      "manifestSHA256": "a6e35d8472a324242733ab6feb8145d9d9683a139b118f16f2b6eccd48903252",
+      "updateSHA256": "c81c12e8581d0aa09597f4e37d9e52382b9b5b5765f30fc38f43a9eebe67cb16",
       "platforms": [
-        "win-x64",
-        "linux-x64"
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cytools_aichat",
+      "repository": "MrMybal/CyTools_AIChat",
+      "release": "https://github.com/MrMybal/CyTools_AIChat/releases/tag/v0.2.6",
+      "version": "0.2.6",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "c285f520823dbf775712bfb4185d92cfebdf56c8918fbd00fee04037bac52820",
+      "updateSHA256": "a378ac1ece72d0503c64b754f64d86dd2a267504d6b5d4c3789d5bed2124ec2f",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cytools_personarp",
+      "repository": "MrMybal/CyTools_PersonaRP",
+      "release": "https://github.com/MrMybal/CyTools_PersonaRP/releases/tag/v0.1.9",
+      "version": "0.1.9",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "b51aee3bcf9e2b20c69ee4daba305b82a17e3c13cde8913c672b1cfc3843dbaa",
+      "updateSHA256": "aea688da4d55770932ca7cf57f6ce0ba47ead58500bb420dce2499ac12023ec4",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
+      ]
+    },
+    {
+      "projectId": "cytools_storyboard",
+      "repository": "MrMybal/CyTools_Storyboard",
+      "release": "https://github.com/MrMybal/CyTools_Storyboard/releases/tag/v0.2.7",
+      "version": "0.2.7",
+      "prerelease": false,
+      "signingMode": "github",
+      "manifestSHA256": "aa81d021ed14fc502f9433a183063582fd7cd55e5a11a4319e01b7db90f558da",
+      "updateSHA256": "737c21061c5e34260241f5908be66c1873c4b03108af36ef2db7a2097ba09a35",
+      "platforms": [
+        "linux-x64",
+        "win-x64"
       ]
     },
     {
@@ -229,8 +412,8 @@
       "version": "0.2.2-alpha.9",
       "prerelease": true,
       "signingMode": "github",
-      "manifestSHA256": "44b974580a1abd78d0b632b5c6661a18be1070ae3cb808bb65712bc18eb07aee",
-      "updateSHA256": "9bf3fe8c5679154f6b2060ff3da05fadd41956b6ee30a5b40e3224d70729c5c4",
+      "manifestSHA256": "a39bb8ab5ba620c9133dbfec867786e324bb4fd1b5d2af36d7a4bb0142109c45",
+      "updateSHA256": "97eac4a86a6b3cbcca269763c9932a0b44512ffe3a79b909e99f5a16f6b9bb31",
       "platforms": [
         "win-x64"
       ]
@@ -242,52 +425,10 @@
       "version": "0.10.0-alpha.2",
       "prerelease": true,
       "signingMode": "github",
-      "manifestSHA256": "308a1b6803a02b39f91ef47dddd94d80bb79fdf89bea5b353e684cee8e8393a7",
-      "updateSHA256": "232baa06f085992ff07a738ddeca02d741646eb95bad74a2249f858016210eb3",
+      "manifestSHA256": "599bb4fa7f8ed39e2541dff377dce3da5bf3dcfa0393caba7f5ecd4b9cd27f3b",
+      "updateSHA256": "040dac5391e660ed91aa86d6adb433bcba91fd09e9dfdb90e0d18c0d832704fa",
       "platforms": [
         "win-x64"
-      ]
-    },
-    {
-      "projectId": "cycodeide",
-      "repository": "MrMybal/CyCodeIDE",
-      "release": "https://github.com/MrMybal/CyCodeIDE/releases/tag/v0.2.6",
-      "version": "0.2.6",
-      "prerelease": false,
-      "signingMode": "github",
-      "manifestSHA256": "36eced5852141be30bf05b158ad45316af2a6312cc5f3e30d6ae9295e7d96202",
-      "updateSHA256": "fe346de9a3b503061923ee99f2aeb31986acd03a42ab91081661a74170d22e9f",
-      "platforms": [
-        "win-x64",
-        "linux-x64"
-      ]
-    },
-    {
-      "projectId": "cycodereader",
-      "repository": "MrMybal/CyCodeReader",
-      "release": "https://github.com/MrMybal/CyCodeReader/releases/tag/v0.1.11",
-      "version": "0.1.11",
-      "prerelease": false,
-      "signingMode": "github",
-      "manifestSHA256": "9749099e0cf10a2a721131431843eb69033f6a520c5cdb1d195ddc9418f1ae79",
-      "updateSHA256": "42fbae02ca8841daf98f77c21eaf1cee49b68065273a1118eae9f46b31b2c02b",
-      "platforms": [
-        "win-x64",
-        "linux-x64"
-      ]
-    },
-    {
-      "projectId": "cymcphub",
-      "repository": "MrMybal/CyMCPHub",
-      "release": "https://github.com/MrMybal/CyMCPHub/releases/tag/v0.3.5",
-      "version": "0.3.5",
-      "prerelease": false,
-      "signingMode": "github",
-      "manifestSHA256": "e3eb28b9aedc01ca7db12dbe3383ed78fc0655346ab3dfb87321395dbae4db4b",
-      "updateSHA256": "675069b67ebc98115a1d14e1349c81afe0e1c5b68b2b91e9bd78d0632375cbf8",
-      "platforms": [
-        "win-x64",
-        "linux-x64"
       ]
     }
   ]

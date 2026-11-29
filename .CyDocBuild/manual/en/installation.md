@@ -7,7 +7,7 @@ parent: overview
 order: 2
 previous: quickstart
 next: catalog
-revision: 11
+revision: 12
 ---
 
 ## Launch CyHub {#launch}
@@ -17,6 +17,8 @@ Download the setup for your system from the [CyHub releases](https://github.com/
 ```steps
 {"items":[{"title":"Install on Windows","body":"Run `*-win-x64-setup.exe` and choose installation for your account or all users. Launch **CyHub** from the Start menu.","result":"The catalog opens. CyInstaller has registered this installation for verified updates.","troubleshooting":"If the app fails to open, check the runtime below and the [startup guide](doc:troubleshooting#startup)."},{"title":"Choose your settings","body":"Open **Settings** to choose the language, download folder and startup version checks.","result":"The interface uses your chosen language and retains the setting after restarting."}]}
 ```
+
+The proposed installation folder is **CyHub**. Windows and Linux `.run` setups let you choose another folder or parent directory with the permissions required by the selected scope; Program Files is not required. The native `.deb` keeps its package-owned location under `/opt/mrmybal.cyhub`.
 
 The app uses the [Microsoft Visual C++ x64 runtime](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist). For portable use, choose the complete **portable ZIP**, described below. The Windows distribution includes the Microsoft C++ runtime files. The offline setup installs the CyInstaller engine and registers CyHub for verified updates.
 
@@ -43,7 +45,7 @@ CyHub Updater is the optional Windows service for shared legacy catalog packages
 
 The sidebar shows **Service running** when CyHub Updater is running. The update service uses the Windows LocalService account. It continues a requested update after the app window closes.
 
-Run `Uninstall-CyHubService.ps1` as administrator to remove the service. The app, catalog and managed versions stay in Program Files.
+Run `Uninstall-CyHubService.ps1` as administrator to remove the service. The app, catalog and managed versions stay in their existing folders.
 
 ## Update CyHub itself {#upgrade}
 
@@ -55,9 +57,13 @@ Run `Uninstall-CyHubService.ps1` as administrator to remove the service. The app
 
 ## Migrate from Inno Setup or a portable copy {#migration}
 
-Quit the old CyHub, including its notification-area instance. Run the offline setup in the separate default folder `CyHub-CyInstaller`, using the same Windows installation scope as before. CyInstaller requires an empty destination for the first installation.
+Quit the old CyHub, including its notification-area instance. Back up its settings and user files outside the program folder. If the normal **CyHub** destination is occupied by an Inno Setup installation, run its verified uninstaller first, keeping configuration and data. Check that the destination is available before running the CyInstaller offline setup with the same Windows scope. Keep unrelated user files; adding an installer suffix does not resolve an occupied destination.
 
 CyHub continues to use the existing Windows preferences and per-user data directories. Back up custom catalog entries and user data before migration. Legacy program files remain in their original folder. Keep the CyHub Updater service if it manages shared catalog packages.
+
+An existing CyInstaller installation keeps its registered folder, including an older `CyHub-CyInstaller` location. Changing the proposed folder does not relocate it. To change its location, back up user files, quit CyHub, uninstall **keeping configuration and data**, wait for uninstallation to finish, then install in an available **CyHub** folder with the same scope and trust policy. Check the restored settings before removing the backup. Do not rename an installed folder or edit its receipt or registry paths. Complete portable copies retain the separate move behavior described below.
+
+The corrected 0.4.2 packages reuse the same application binaries and version. A normal update check therefore does not offer a newer version or move an existing installation. To adopt the corrected package now, use the controlled reinstall above.
 
 ## Portable copies {#portable}
 

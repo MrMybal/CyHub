@@ -7,7 +7,7 @@ parent: overview
 order: 2
 previous: quickstart
 next: catalog
-sourceRevision: 11
+sourceRevision: 12
 ---
 
 ## Ouvrir CyHub {#launch}
@@ -17,6 +17,8 @@ Télécharge le setup de ton système depuis les [publications CyHub](https://gi
 ```steps
 {"items":[{"title":"Installer sous Windows","body":"Lance `*-win-x64-setup.exe` et choisis une installation pour ton compte ou pour tous les utilisateurs. Ouvre **CyHub** depuis le menu Démarrer.","result":"Le catalogue s’ouvre. CyInstaller a enregistré cette installation pour les mises à jour vérifiées.","troubleshooting":"Si l’application ne s’ouvre pas, vérifie le runtime ci-dessous et le [guide de démarrage](doc:troubleshooting#startup)."},{"title":"Choisir tes préférences","body":"Ouvre **Settings → Language → Français**. Les **Paramètres** permettent aussi de choisir le dossier de téléchargement et le contrôle des versions au démarrage.","result":"L’interface utilise la langue choisie et conserve ce réglage après un redémarrage."}]}
 ```
+
+Le dossier d’installation proposé s’appelle **CyHub**. Les setups Windows et Linux `.run` permettent de choisir un autre dossier ou parent, avec les permissions nécessaires au périmètre choisi ; Program Files n’est pas obligatoire. Le `.deb` natif garde son emplacement contrôlé par le paquet sous `/opt/mrmybal.cyhub`.
 
 L’application utilise le [runtime Microsoft Visual C++ x64](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist). Pour travailler en mode portable, choisis le **ZIP portable complet** décrit ci-dessous. La distribution Windows inclut les fichiers du runtime Microsoft C++. Le setup hors ligne installe le moteur CyInstaller et enregistre CyHub pour les mises à jour vérifiées.
 
@@ -43,7 +45,7 @@ CyHub Updater est le service Windows facultatif pour les anciens paquets partag�
 
 La barre latérale affiche **Service actif** quand CyHub Updater tourne. Le service utilise le compte Windows LocalService et poursuit une mise à jour demandée après la fermeture de la fenêtre.
 
-Lance `Uninstall-CyHubService.ps1` en administrateur pour retirer le service. L’application, le catalogue et les versions gérées restent dans Program Files.
+Lance `Uninstall-CyHubService.ps1` en administrateur pour retirer le service. L’application, le catalogue et les versions gérées restent dans leurs dossiers existants.
 
 ## Mettre à jour CyHub lui-même {#upgrade}
 
@@ -55,9 +57,13 @@ Lance `Uninstall-CyHubService.ps1` en administrateur pour retirer le service. L�
 
 ## Migrer depuis Inno Setup ou une copie portable {#migration}
 
-Quitte l’ancien CyHub, y compris son instance dans la zone de notification. Lance le setup hors ligne dans le dossier distinct `CyHub-CyInstaller`, avec le même périmètre Windows qu’avant. CyInstaller exige un dossier vide pour la première installation.
+Quitte l’ancien CyHub, y compris son instance dans la zone de notification. Sauvegarde ses réglages et fichiers utilisateur hors du dossier du programme. Si la destination normale **CyHub** est occupée par une installation Inno Setup, lance d’abord son désinstalleur vérifié en conservant configuration et données. Vérifie que la destination est disponible avant de lancer le setup CyInstaller hors ligne avec le même périmètre Windows. Préserve les fichiers utilisateur sans rapport ; ajouter un suffixe d’installateur ne résout pas une destination occupée.
 
 CyHub continue d’utiliser ses dossiers Windows de préférences et de données. Sauvegarde tes entrées de catalogue personnalisées et tes données avant la migration. Les anciens fichiers du programme restent à leur emplacement. Garde le service CyHub Updater s’il gère des paquets partagés du catalogue.
+
+Une installation CyInstaller existante garde son dossier enregistré, y compris un ancien emplacement `CyHub-CyInstaller`. Changer le dossier proposé ne la déplace pas. Pour changer son emplacement, sauvegarde les fichiers utilisateur, quitte CyHub, désinstalle **en conservant configuration et données**, attends la fin de la désinstallation, puis installe dans un dossier **CyHub** disponible avec le même périmètre et la même politique de confiance. Vérifie les réglages restaurés avant de retirer la sauvegarde. Ne renomme pas un dossier installé et ne modifie ni son reçu ni ses chemins de registre. Les copies portables complètes conservent le déplacement distinct décrit ci-dessous.
+
+Les paquets 0.4.2 corrigés réutilisent les mêmes binaires et la même version applicative. Une recherche de mise à jour normale ne propose donc pas de version supérieure et ne déplace pas une installation existante. Pour adopter immédiatement le paquet corrigé, utilise la réinstallation contrôlée ci-dessus.
 
 ## Copies portables {#portable}
 

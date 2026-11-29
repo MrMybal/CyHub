@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "app": {
+    "id": "cy.tool.storyboard",
+    "name": "CyTools_Storyboard",
+    "file_name": "CyTools_Storyboard",
+    "publisher": "Cyberalien",
+    "description": "Storyboards for generated films: timed panels with images, structured prompts, dialogue, camera, sound and a reference library; panels staged on shared 3D sets of simple shapes or drawn in 2D; contact sheet, script and animatic exports; MiniMax H3 film and workflow exports with depth or pose control videos; reference pictures generated in the application (characters, places, shots) with Qwen-Image on a private ComfyUI engine, or exported as ComfyUI workflows."
+  },
+  "source": {
+    "github": "MrMybal/CyTools_Storyboard"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyTools_Storyboard.exe"
+    },
+    "linux": {
+      "archs": [
+        "x64"
+      ],
+      "main_executable": "CyTools_Storyboard.sh"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user"
+    ],
+    "default_scope": "user",
+    "allow_custom_dir": true
+  },
+  "paths": {
+    "config": "{install_dir}/data/settings",
+    "data": "{install_dir}/data",
+    "cache": "{install_dir}/data/cache",
+    "logs": "{install_dir}/data/logs"
+  },
+  "files": {
+    "mutable": [
+      "data/**",
+      "runtime/engines/**",
+      "runtime/interpreters/**",
+      "runtime/components/**",
+      "runtime/sources/**",
+      "runtime/downloads/**",
+      "runtime/download-cache/**",
+      "runtime/cuda-12.4/**",
+      "runtime/huggingface/**",
+      "runtime/ComfyUI/**",
+      "runtime/comfy-base/**",
+      "runtime/comfy-python/**",
+      "runtime/comfy-state/**",
+      "runtime/restoration-envs/**"
+    ]
+  },
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "CyTools_Storyboard",
+        "target": "{install_dir}/{app.main_executable}"
+      }
+    ]
+  },
+  "processes": {
+    "close_strategy": "ask",
+    "graceful_timeout_s": 30
+  },
+  "update": {
+    "channels": [
+      "stable"
+    ],
+    "default_channel": "stable",
+    "auto_download": false,
+    "confirm_startup": false
+  },
+  "portable": {
+    "windows": true,
+    "linux": true,
+    "config": "data/settings",
+    "data": "data",
+    "cache": "data/cache",
+    "logs": "data/logs",
+    "preserve": [
+      "runtime/engines",
+      "runtime/interpreters",
+      "runtime/components",
+      "runtime/sources",
+      "runtime/downloads",
+      "runtime/download-cache",
+      "runtime/cuda-12.4",
+      "runtime/huggingface",
+      "runtime/ComfyUI",
+      "runtime/comfy-base",
+      "runtime/comfy-python",
+      "runtime/comfy-state",
+      "runtime/restoration-envs"
+    ]
+  },
+  "linux_packages": {
+    "run": true,
+    "deb": {
+      "enabled": true,
+      "package": "cytools-storyboard",
+      "maintainer": "Cyberalien",
+      "section": "utils",
+      "depends": "libc6 (>= 2.39), libcurl4t64, libssl3t64, libgl1, libgl1-mesa-dri, libxcb-cursor0, libxkbcommon-x11-0, libportaudio2, libsndfile1"
+    }
+  },
+  "signing": {
+    "mode": "github"
+  }
+}

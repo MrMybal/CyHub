@@ -35,7 +35,7 @@
     ],
     "default_scope": "user",
     "default_dir": {
-      "user": "{programs}/CyMCPHub-CyInstaller"
+      "user": "{programs}/CyMCPHub"
     },
     "allow_custom_dir": true
   },

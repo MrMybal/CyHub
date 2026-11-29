@@ -38,7 +38,7 @@
     ],
     "default_scope": "user",
     "default_dir": {
-      "user": "{programs}/CyAICodex-CyInstaller"
+      "user": "{programs}/CyAICodex"
     },
     "allow_custom_dir": true,
     "launch_after_install": true

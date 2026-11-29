@@ -35,7 +35,7 @@
     ],
     "default_scope": "user",
     "default_dir": {
-      "user": "{programs}/Cy3DView-CyInstaller"
+      "user": "{programs}/Cy3DView"
     },
     "allow_custom_dir": true,
     "launch_after_install": true
@@ -94,7 +94,7 @@
     "shortcuts": [
       {
         "location": "start_menu",
-        "name": "Cy3DView (CyInstaller)",
+        "name": "Cy3DView",
         "target": "{install_dir}/Cy3DView.exe",
         "when": {
           "option": "runtime_os",
@@ -103,7 +103,7 @@
       },
       {
         "location": "desktop",
-        "name": "Cy3DView (CyInstaller)",
+        "name": "Cy3DView",
         "target": "{install_dir}/Cy3DView.exe",
         "when": {
           "all": [
@@ -120,7 +120,7 @@
       },
       {
         "location": "start_menu",
-        "name": "Cy3DView (CyInstaller)",
+        "name": "Cy3DView",
         "target": "{install_dir}/Cy3DView",
         "when": {
           "option": "runtime_os",
@@ -130,7 +130,7 @@
       },
       {
         "location": "desktop",
-        "name": "Cy3DView (CyInstaller)",
+        "name": "Cy3DView",
         "target": "{install_dir}/Cy3DView",
         "when": {
           "all": [

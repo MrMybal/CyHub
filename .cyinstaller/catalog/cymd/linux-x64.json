@@ -36,8 +36,8 @@
     ],
     "default_scope": "user",
     "default_dir": {
-      "user": "{programs}/CyMD-CyInstaller",
-      "machine": "{programfiles}/CyMD-CyInstaller"
+      "user": "{programs}/{app.name}",
+      "machine": "{programfiles}/{app.name}"
     },
     "allow_custom_dir": true
   },
