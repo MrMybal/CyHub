@@ -1,6 +1,6 @@
 # Build the CyHub manual
 
-The reader uses [CyDoc 0.2.0, commit 9837f81](https://github.com/MrMybal/CyDoc/tree/9837f815cdaa67e3206f68e15d04f4700f040dbf). CyHub's own version is 0.4.2. Read CyDoc's `ai/README.md`, `UPDATE.md`, `INTEGRATION.md` and `AUTHORING.md` at that revision before changing the integration.
+The reader uses [CyDoc 0.2.0, commit 9837f81](https://github.com/MrMybal/CyDoc/tree/9837f815cdaa67e3206f68e15d04f4700f040dbf). CyHub's own version is 0.4.3. Read CyDoc's `ai/README.md`, `UPDATE.md`, `INTEGRATION.md` and `AUTHORING.md` at that revision before changing the integration.
 
 Use Node.js 22 or later and a prepared checkout of that revision, or a local package built from it. CyDoc 0.2.0 is not published on the npm registry. Prepare its dependencies and distribution following its integration guide (`npm ci`, `npm run build`; `npm pack` for an archive). Keep package installations in this private workspace if using one.
 

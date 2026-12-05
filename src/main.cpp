@@ -9,6 +9,7 @@
 #include "cyinstaller.hpp"
 #include "desktop_tray.hpp"
 #include "localization.hpp"
+#include "insight_session.hpp"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -343,6 +344,9 @@ int run(SDL_Window* window, SDL_Renderer* renderer,
 }
 
 int main(int argc, char** argv) {
+    cyhub::InsightSession insight;
+    CYMCP_INSIGHT_THREAD_NAME("CyHub/Main");
+    CYMCP_INSIGHT_SCOPE("CyHub/Run");
     int first_option = 1;
     std::string_view updated_from;
     if (argc > 2 && std::string_view(argv[1]) == "--cy-updated-from" && cyhub::newer_version("", argv[2])) {

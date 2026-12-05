@@ -164,6 +164,8 @@ int main(int argc, char** argv) {
               package_entry(*modelhub->windows_x64, "v0.1.0") == "CyModelHub.exe",
               "CyModelHub has an independent Windows package");
         const auto bridge = companion_mcp_config(fs::u8path(argv[1]).parent_path());
+        check(bridge["mcpServers"]["CyHub"]["args"] == Json::array({"--legacy-tools"}),
+              "CyMCPHub skill collection retains its native MCP compatibility tools");
         check(bridge["mcpServers"]["CyHub"]["command"].get<std::string>().find("CyHubMCP") != std::string::npos,
               "CyMCPHub can discover the CyHub stdio server");
         check(ui && matches(*ui, "bibliotheques widgets"), "accent-insensitive catalog search");

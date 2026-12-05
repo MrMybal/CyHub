@@ -7,7 +7,7 @@ parent: overview
 order: 6
 previous: mcp
 next:
-revision: 2
+revision: 3
 ---
 
 Start with the symptom below. Read the message shown on the project card before retrying: a failed network check, missing package and unknown installed version need different remedies.
@@ -56,7 +56,7 @@ Start with the symptom below. Read the message shown on the project card before 
 
 **Check:** for stdio, confirm the absolute executable path. For HTTP, keep CyHub running and copy the current URL from **Settings → Local MCP**. Its port and token change after a restart; token profiles require the current Bearer token.
 
-**Remedy:** update the client's connection, reconnect and request `list_projects`. If CyMCPHub lacks the CyHub connector, quit it from its tray menu and reopen it from CyHub, then collect connector skills. A collected skill describes another server; connect that server separately to use its tools.
+**Remedy:** update the client's connection, reconnect and request `cy_tools_search` with `{"view":"categories"}`, then describe and call `projects.list` through the gateway. If CyMCPHub lacks the CyHub connector, quit it from its tray menu and reopen it from CyHub, then collect connector skills. Its generated connector selects `--legacy-tools` for the existing importer. A collected skill describes another server; connect that server separately to use its tools.
 
 **Expected result:** the client lists CyHub projects or guides. See [connection options](doc:mcp#connect) and [access profiles](doc:mcp#local).
 

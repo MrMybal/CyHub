@@ -1,21 +1,21 @@
-# CyHub 0.4.2
+# CyHub 0.4.3
 
 [English](VERSION.md) · [README](README.fr.md)
 
 **Statut :** En développement. Préversion Windows x64 et Linux x64.
 
-[Téléchargements](https://github.com/MrMybal/CyHub/releases/tag/v0.4.2)
+[Téléchargements](https://github.com/MrMybal/CyHub/releases/tag/v0.4.3)
 
 ## Changements
 
-- CyInstaller 0.1.0 en mode GitHub explicite : dépôt public, HTTPS et empreintes SHA-256, sans signature ni clé d’éditeur.
-- Setup Windows hors ligne et archive portable complète ; `.run`, `.deb` local et archive portable complète Linux. Les payloads portables et moteurs correspondants accompagnent la release.
-- Les réglages, téléchargements et copies de sources portables restent sous `UserData` dans chaque copie. Son updater local fonctionne après déplacement du dossier complet et préserve les données pendant les mises à jour et retours arrière.
-- Instances portables Windows et réglages installés séparés ; les copies portables n’enregistrent pas de lancement à l’ouverture de session.
-- Catalogue de 62 projets, dont 31 déclarations d’applications CyInstaller publiées et les applications CyTools ; manifeste CyMCPHub 0.3.5 et paquets Windows/Linux actualisés.
-- Le paquetage 0.4.2 corrigé propose le dossier CyHub et conserve le choix de l’emplacement, avec les mêmes binaires natifs validés. Les installations existantes gardent leur chemin enregistré.
-- Manuel bilingue CyDoc 0.2.0, tutoriel du premier projet, dépannage, schéma MCP et graphe des parcours d’installation.
-- MCP local HTTP/stdio, zone de notification Windows et ancien service de paquets conservés.
+- CyMCPSDK 0.8.0 avec découverte à la demande, nombres de fonctions par catégorie et grep natif paginé des résultats.
+- Code Mode embarqué activé par défaut : enchaîner les API en lecture seule dans l’application et renvoyer les résultats choisis, sans Node.js ni runtime auxiliaire.
+- Index documentaire activé par défaut, avec lecture MCP explicite et différée du guide IA et du manuel CyDoc bilingue complet.
+- Configuration d’exécution et compilation sans interpréteur conservées. La collecte de skills CyMCPHub utilise le MCP natif de compatibilité.
+- Traces CyInsight partagées optionnelles, noms statiques et absence de contenu applicatif dans les captures.
+- Binaires Windows/Linux recompilés localement, documentation actualisée, installateurs complets, archives portables et paquet Debian Linux.
+
+Les installations 0.4.2 en mode GitHub passent normalement à la nouvelle version par CyInstaller en conservant les chemins d’installation et de données. Le moteur CyInstaller 0.1.1 vérifié conserve le mode GitHub.
 
 ## Migration et limites
 

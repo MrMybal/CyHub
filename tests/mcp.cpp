@@ -2,6 +2,8 @@
 
 #include <fstream>
 #include <iostream>
+#include <future>
+#include "insight_session.hpp"
 
 namespace {
 using namespace cyhub;
@@ -40,6 +42,10 @@ void verify_preferences() {
 Json result(const Json& reply) {
     check(!reply.value("isError", false), "expected a successful MCP tool call");
     return reply.at("structuredContent");
+}
+
+Json invoke(cymcp::McpClient& client, const std::string& name, const Json& args) {
+    return result(client.call_tool("cy_tools_call", {{"name", name}, {"arguments", args}}));
 }
 
 void verify_profile(McpService& server, Profile profile) {
@@ -82,21 +88,26 @@ void verify_profile(McpService& server, Profile profile) {
     cymcp::McpClient client(server.url(), requires_token ? server.token() : "");
     client.connect();
     const auto tools = client.list_tools();
-    check(tools.size() == 6, "all six existing tools are available");
-    const auto projects = result(client.call_tool("list_projects", {{"query", "Vidz Extracteur"}})).at("projects");
+#ifdef CYMCP_HAS_CODE_MODE
+    check(tools.size() == 6, "discovery and embedded Code Mode are enabled by default");
+#else
+    check(tools.size() == 5, "the five gateway tools remain available without Code Mode");
+#endif
+    const auto projects = invoke(client, "projects.list", {{"query", "Vidz Extracteur"}}).at("projects");
     check(projects.size() == 1 && projects[0].at("id") == "vidzextractor", "actual catalog query");
-    const auto skills = result(client.call_tool("list_project_skills", {{"query", "CyHub"}})).at("skills");
+    const auto skills = invoke(client, "skills.list", {{"query", "CyHub"}}).at("skills");
     check(skills.size() == 1 && skills[0].at("id") == "cyhub", "actual project skill query");
-    const auto guide = result(client.call_tool("get_project_skill", {{"id", "cyhub"}}));
+    const auto guide = invoke(client, "skills.read", {{"id", "cyhub"}});
     check(guide.at("markdown").get<std::string>().starts_with("---"), "actual bundled Markdown");
-    const auto search = result(client.call_tool("search_skills", {{"query", "CyHub"}})).at("items");
+    const auto search = invoke(client, "skills.search", {{"query", "CyHub"}}).at("items");
     check(search.size() == 1 && search[0].at("id") == "cyhub", "actual companion skill query");
-    const auto imported = result(client.call_tool("get_skill", {{"skill_id", "cyhub"}}));
+    const auto imported = invoke(client, "skills.get", {{"skill_id", "cyhub"}});
     check(imported.at("content") == guide.at("markdown"), "companion retrieves the same bundled guide");
 }
 }
 
 int main(int argc, char* argv[]) {
+    cyhub::InsightSession insight;
     try {
         check(argc >= 2, "supply the CyHub catalog directory");
         const auto mode = argc > 2 ? std::string_view(argv[2]) : std::string_view{};
@@ -116,7 +127,7 @@ int main(int argc, char* argv[]) {
         if (mode == "--check-github") {
             cymcp::McpClient client(server.url());
             client.connect();
-            const auto update = result(client.call_tool("check_project_update", {{"id", "vidzextractor"}}));
+            const auto update = invoke(client, "projects.check_update", {{"id", "vidzextractor"}});
             check(update.at("latestVersion").is_string() && update.at("releaseUrl").is_string(),
                   "actual GitHub release available through MCP");
             std::cout << "GitHub release checked " << update.at("latestVersion").get<std::string>() << '\n';

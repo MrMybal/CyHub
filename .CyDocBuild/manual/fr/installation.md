@@ -7,7 +7,7 @@ parent: overview
 order: 2
 previous: quickstart
 next: catalog
-sourceRevision: 12
+sourceRevision: 13
 ---
 
 ## Ouvrir CyHub {#launch}
@@ -27,8 +27,8 @@ L’application utilise le [runtime Microsoft Visual C++ x64](https://learn.micr
 Rends le setup téléchargé exécutable, puis lance-le depuis un terminal :
 
 ```sh
-chmod +x CyHub-0.4.2-linux-x64-setup.run
-./CyHub-0.4.2-linux-x64-setup.run
+chmod +x CyHub-0.4.3-linux-x64-setup.run
+./CyHub-0.4.3-linux-x64-setup.run
 ```
 
 CyInstaller utilise ton compte par défaut et ajoute CyHub au menu des applications. Ouvre-le depuis ce menu. Adapte le nom du fichier à ton téléchargement s’il diffère. La zone de notification et le service CyHub Updater décrits ci-dessous concernent Windows.
@@ -49,6 +49,8 @@ Lance `Uninstall-CyHubService.ps1` en administrateur pour retirer le service. L�
 
 ## Mettre à jour CyHub lui-même {#upgrade}
 
+Une installation CyHub 0.4.2 en mode GitHub peut passer normalement en 0.4.3 via CyInstaller, en conservant son dossier enregistré et les données utilisateur.
+
 1. Clique sur **Vérifier CyHub** sous la version dans la barre latérale. CyInstaller vérifie les métadonnées vérifiées de la publication.
 2. Clique sur **Mettre à jour CyHub** pour ouvrir CyInstaller. Il vérifie, installe et relance l’application après ton accord.
 3. CyHub confirme le démarrage après son initialisation. CyInstaller peut proposer un retour arrière après des démarrages en échec.
@@ -67,7 +69,7 @@ Les paquets 0.4.2 corrigés réutilisent les mêmes binaires et la même version
 
 ## Copies portables {#portable}
 
-Extrais l’archive complète `CyHub-0.4.2-win-x64-portable.zip` ou `CyHub-0.4.2-linux-x64-portable.zip` dans son propre dossier. Lance `CyHub.exe` sous Windows ou `CyHub` sous Linux. Garde `_cyinstall/` et `CyInstallerUpdate` avec l’application. L’archive fournit ces fichiers et le reçu portable.
+Extrais l’archive complète `CyHub-0.4.3-win-x64-portable.zip` ou `CyHub-0.4.3-linux-x64-portable.zip` dans son propre dossier. Lance `CyHub.exe` sous Windows ou `CyHub` sous Linux. Garde `_cyinstall/` et `CyInstallerUpdate` avec l’application. L’archive fournit ces fichiers et le reçu portable.
 
 Les réglages se trouvent dans `UserData/config` ; les téléchargements, sources Git et données des projets gérés dans `UserData/data`. La copie utilise son propre updater et conserve ces dossiers pendant les mises à jour et retours arrière. Tu peux déplacer le dossier complet avant ou après une mise à jour. Une autre copie portable et une installation de CyHub gardent leurs propres réglages. Le lancement à l’ouverture de session Windows est réservé aux copies installées.
 
@@ -78,14 +80,14 @@ Utilise **Vérifier CyHub** et **Mettre à jour CyHub**, ou **CyInstallerUpdate*
 Sous Ubuntu 24.04 x64 ou un système compatible, installe le paquet local téléchargé :
 
 ```sh
-sudo apt install ./CyHub-0.4.2-linux-x64.deb
+sudo apt install ./CyHub-0.4.3-linux-x64.deb
 ```
 
 Aucun dépôt APT éditeur n’est ajouté. CyHub recherche et télécharge les mises à jour par son propre moteur CyInstaller ; l’application d’une mise à jour de paquet fait installer le `.deb` local vérifié par APT et demande les droits administrateur. Une installation `.run` garde son format d’installation CyInstaller existant.
 
 ## Mode GitHub et anciennes politiques de confiance {#github-mode}
 
-CyHub 0.4.2 utilise le **mode GitHub** de CyInstaller : le dépôt public configuré, HTTPS et les empreintes SHA-256 assurent les contrôles de distribution. Cette release n’a ni signature d’éditeur ni clé de signature. Les applications du catalogue conservent la politique de confiance de leur éditeur.
+CyHub 0.4.3 utilise le **mode GitHub** de CyInstaller : le dépôt public configuré, HTTPS et les empreintes SHA-256 assurent les contrôles de distribution. Cette release n’a ni signature d’éditeur ni clé de signature. Les applications du catalogue conservent la politique de confiance de leur éditeur.
 
 Cette préversion suit le canal **beta**. Les réglages installés restent dans les dossiers AppData Windows ou le dossier de données XDG Linux existants. Une mise à jour ne les déplace pas dans un profil portable.
 

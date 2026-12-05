@@ -1,5 +1,13 @@
 # CyHub changelog
 
+## 0.4.3 - 2026-12-05
+
+- Enable embedded Code Mode and on-demand documentation discovery by default. Keep explicit configuration overrides and builds without the interpreter available.
+
+- Upgrade CyMCPSDK to 0.8.0 with the parallel HTTP timeout fix. Add on-demand tool discovery, category counts, native retained-result grep and optional in-process Code Mode.
+- Add configurable documentation discovery and lazy MCP resources for the AI guide and bilingual CyDoc manual; retain native MCP compatibility for CyMCPHub skill collection.
+- Add opt-in application-owned shared CyInsight traces with static labels, optional runtime/license deployment, and integration tests for both gateway modes and concurrent calls.
+
 ## 0.4.2 - 2026-11-29
 
 - Repackage the same validated binaries with the normal CyHub installation folder and a selectable destination; existing installations retain their registered location.

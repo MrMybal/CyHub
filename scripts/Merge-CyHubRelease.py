@@ -47,6 +47,16 @@ for folder, update in zip(folders, updates):
             if source.stat().st_size != item['size'] or hashlib.sha256(source.read_bytes()).hexdigest() != item['sha256']:
                 raise SystemExit('Release asset integrity mismatch: '+name)
             shutil.copy2(source, output/name)
+    # Online setup launchers are generated assets, but are not payloads in update.json.
+    sums = {}
+    for line in (folder/'SHA256SUMS.txt').read_text(encoding='utf-8').splitlines():
+        sha, name = line.split(None, 1)
+        sums[name.strip()] = sha
+    name = 'CyHub-win-x64-websetup.exe' if 'win-x64' in update['assets'] else 'CyHub-linux-x64-websetup.run'
+    source = folder/name
+    if hashlib.sha256(source.read_bytes()).hexdigest() != sums.get(name):
+        raise SystemExit('Online setup integrity mismatch: '+name)
+    shutil.copy2(source, output/name)
 combined['released_at'] = max(update['released_at'] for update in updates)
 (output/'cyinstaller.json').write_bytes(manifest)
 (output/'update.json').write_text(json.dumps(combined, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')

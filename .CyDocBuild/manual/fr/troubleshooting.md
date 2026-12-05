@@ -7,7 +7,7 @@ parent: overview
 order: 6
 previous: mcp
 next:
-sourceRevision: 2
+sourceRevision: 3
 ---
 
 Pars du symptôme ci-dessous. Lis le message de la fiche avant de réessayer : un contrôle réseau en échec, un paquet absent et une version installée inconnue demandent des solutions différentes.
@@ -56,7 +56,7 @@ Pars du symptôme ci-dessous. Lis le message de la fiche avant de réessayer : u
 
 **Vérification :** en stdio, confirme le chemin absolu de l’exécutable. En HTTP, garde CyHub ouvert et copie l’adresse courante depuis **Paramètres → MCP local**. Le port et le jeton changent après un redémarrage ; les profils avec jeton exigent le Bearer courant.
 
-**Solution :** actualise la connexion du client, reconnecte-le et demande `list_projects`. Si CyMCPHub n’affiche pas le connecteur CyHub, quitte-le depuis sa zone de notification et rouvre-le depuis CyHub, puis collecte les skills du connecteur. Un skill collecté décrit un autre serveur ; connecte ce serveur séparément pour utiliser ses outils.
+**Solution :** actualise la connexion du client, reconnecte-le et demande `cy_tools_search` avec `{"view":"categories"}`, puis décris et appelle `projects.list` via le gateway. Si CyMCPHub n’affiche pas le connecteur CyHub, quitte-le depuis sa zone de notification et rouvre-le depuis CyHub, puis collecte les skills du connecteur. Son connecteur généré choisit `--legacy-tools` pour l’importeur existant. Un skill collecté décrit un autre serveur ; connecte ce serveur séparément pour utiliser ses outils.
 
 **Résultat attendu :** le client liste les projets ou guides CyHub. Voir les [modes de connexion](doc:mcp#connect) et les [profils d’accès](doc:mcp#local).
 

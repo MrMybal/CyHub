@@ -9,8 +9,8 @@
     <td width="400" align="center" valign="middle"><img src="assets/icons/cyhub.png" width="112" alt="CyHub"></td>
     <td width="300" align="right" valign="top">
       <p><a href="LICENSE"><strong>GNU GPL v3</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.4.2</strong></a><br><strong>EN DÉVELOPPEMENT</strong></p>
-      <p><a href="https://github.com/MrMybal/CyHub/releases/tag/v0.4.2"><strong>Préversion Windows / Linux x64</strong></a></p>
+      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.4.3</strong></a><br><strong>EN DÉVELOPPEMENT</strong></p>
+      <p><a href="https://github.com/MrMybal/CyHub/releases/tag/v0.4.3"><strong>Préversion Windows / Linux x64</strong></a></p>
     </td>
   </tr>
 </table>
@@ -19,7 +19,7 @@
 
 CyHub rassemble les applications, bibliothèques, SDK et extensions de l’écosystème Cy dans un catalogue de bureau. Recherche un projet, consulte sa dernière publication GitHub et ouvre son guide MCP depuis la même fiche.
 
-> **EN DÉVELOPPEMENT · 0.4.2**
+> **EN DÉVELOPPEMENT · 0.4.3**
 >
 > Les préversions Windows et Linux x64 incluent le bureau, le serveur MCP et le manuel hors ligne. Windows inclut aussi le service des anciens paquets. Voir les [notes de version et limites](VERSION.fr.md).
 
@@ -31,7 +31,7 @@ CyHub rassemble les applications, bibliothèques, SDK et extensions de l’écos
 - Passe de la **Liste** aux **Cartes**. Les fiches affichent la description GitHub, le README, les images de vitrine disponibles et les notes de version.
 - **Applications installées** lit les enregistrements CyInstaller sous Windows et Linux, et détecte aussi les installations Windows classiques. **Mises à jour** passe par CyInstaller pour les applications gérées et par Git pour les copies des bibliothèques.
 - Coche plusieurs paquets compatibles et clique sur **Installer la sélection** pour les ajouter à la file. Les plugins Unreal et VR ont leurs propres rubriques de téléchargement.
-- **33 skills MCP** à lire ou copier dans CyHub. CyMCPSDK 0.7.5 expose le catalogue, les vérifications de version et les guides en stdio et HTTP local. **Free** est le profil HTTP par défaut. [Profils MCP locaux](Documentation/Documentation.html#/fr/mcp/local)
+- **33 skills MCP** à lire ou copier dans CyHub. CyMCPSDK 0.8.0 expose le catalogue, les vérifications de version et les guides par découverte à la demande en stdio et HTTP local, avec grep natif des résultats et Code Mode embarqué activé par défaut. **Free** est le profil HTTP par défaut. [Profils MCP locaux](Documentation/Documentation.html#/fr/mcp/local)
 - **Vidz Extracteur** se configure depuis sa fiche pour Chrome, Edge et Firefox. [Guide de l’extension](Documentation/Documentation.html#/fr/updates/browser-extension)
 
 ### Applications recommandées
@@ -46,7 +46,7 @@ Ouvre CyMCPHub depuis la barre d’actions de CyHub pour charger la source MCP *
 
 ## Installation
 
-CyHub 0.4.2 utilise le **mode GitHub** : HTTPS et empreintes SHA-256, sans signature cryptographique d’éditeur. Voir les [copies portables, paquets Debian et migration de confiance](Documentation/Documentation.html#/fr/installation/github-mode).
+CyHub 0.4.3 utilise le **mode GitHub** : HTTPS et empreintes SHA-256, sans signature cryptographique d’éditeur. Voir les [copies portables, paquets Debian et migration de confiance](Documentation/Documentation.html#/fr/installation/github-mode).
 
 Commence par le [tutoriel du premier projet](Documentation/Documentation.html#/fr/quickstart). Le [guide de dépannage](Documentation/Documentation.html#/fr/troubleshooting) couvre le démarrage, la détection, les paquets, Git et les connexions MCP.
 
@@ -54,7 +54,7 @@ Lance le `*-win-x64-setup.exe` de la publication CyHub pour une installation Win
 
 Les setups Windows et Linux `.run` proposent un dossier nommé **CyHub** et permettent de choisir un autre emplacement avec les permissions nécessaires. Program Files est facultatif. Les installations existantes gardent leur emplacement enregistré ; voir le [changement d’emplacement et la migration pris en charge](Documentation/Documentation.html#/fr/installation/migration). Le `.deb` natif conserve `/opt/mrmybal.cyhub`.
 
-Sous Linux x64, exécute `chmod +x CyHub-0.4.2-linux-x64-setup.run`, puis `./CyHub-0.4.2-linux-x64-setup.run`. CyInstaller ajoute CyHub au menu des applications et installe par défaut pour ton compte.
+Sous Linux x64, exécute `chmod +x CyHub-0.4.3-linux-x64-setup.run`, puis `./CyHub-0.4.3-linux-x64-setup.run`. CyInstaller ajoute CyHub au menu des applications et installe par défaut pour ton compte.
 
 CyHub démarre en anglais. **Settings → Language → Français** permet de changer de langue. Les **Paramètres** mémorisent aussi le dossier de téléchargement et le contrôle GitHub au démarrage. **Aide** et **F1** ouvrent le manuel local.
 
@@ -78,12 +78,14 @@ cmake --install build/windows --config Release --prefix dist/CyHub --component C
 Compress-Archive -Path dist/CyHub -DestinationPath dist/CyHub-windows-x64.zip -Force
 ```
 
-Le même projet peut être compilé avec Ninja depuis **x64 Native Tools for VS 2022**. Utilise `-G Ninja -DCMAKE_BUILD_TYPE=Release` pour la configuration. CMake préfère le dépôt CyMCPSDK voisin à la révision `35d2d4f` et récupère cette révision sur GitHub si nécessaire. Les variables `FETCHCONTENT_SOURCE_DIR_CYUI`, `FETCHCONTENT_SOURCE_DIR_CYMCPSDK`, `FETCHCONTENT_SOURCE_DIR_SDL3` et `FETCHCONTENT_SOURCE_DIR_MINIZ` permettent de choisir des sources locales.
+Le même projet peut être compilé avec Ninja depuis **x64 Native Tools for VS 2022**. Utilise `-G Ninja -DCMAKE_BUILD_TYPE=Release` pour la configuration. CMake préfère le dépôt CyMCPSDK 0.8.0 voisin à la révision `721df76` (avec correction des délais HTTP sous charge parallèle) et récupère cette révision sur GitHub si nécessaire. Les variables `FETCHCONTENT_SOURCE_DIR_CYUI`, `FETCHCONTENT_SOURCE_DIR_CYMCPSDK`, `FETCHCONTENT_SOURCE_DIR_SDL3` et `FETCHCONTENT_SOURCE_DIR_MINIZ` permettent de choisir des sources locales.
+
+Code Mode est compilé et activé par défaut, avec l’index documentaire à la demande. Les documents ne sont chargés que sur demande. Un éventuel `mcp.json` à côté de l’exécutable permet de définir `code_mode:false` ou `documentation:{"enabled":false}`. Compile avec `-DCYMCP_BUILD_CODE_MODE=OFF` pour omettre l’interpréteur. `-DCYMCP_ENABLE_INSIGHT=ON` active le runtime de traces partagé optionnel ; définis `CYHUB_TRACE_FILE` pour capturer. Consulte [la configuration, les exemples et les vérifications](Docs/MCPIntegration.md). Les clients CLI externes utilisent leur connexion MCP native ; le connecteur CyMCPHub généré utilise `--legacy-tools` pour conserver sa collecte de skills.
 
 Utilise le moteur CyInstaller officiel de la plateforme ciblée. Vérifie l’empreinte de son archive avec `.cyinstaller/engine.lock.json` avant extraction ; les scripts contrôlent aussi celles de la CLI et de l’interface. Cette distribution déclare `signing.mode: github`, sans clé ni commande de signature.
 
 ```powershell
-./scripts/Build-CyHubInstaller.ps1 -BuildDirectory build/windows -CyInstall build/tools/cyinstall-win-x64/cyinstall.exe -OutputDirectory dist/cyinstaller/0.4.2/windows
+./scripts/Build-CyHubInstaller.ps1 -BuildDirectory build/windows -CyInstall build/tools/cyinstall-win-x64/cyinstall.exe -OutputDirectory dist/cyinstaller/0.4.3/windows
 ```
 
 Les utilisateurs portables doivent recevoir les archives portables complètes. Ne fabrique pas de dossier `_cyinstall/` dans un payload. Voir la [préparation des releases](.cyinstaller/README.md) pour fusionner les plateformes et migrer les anciens builds Ed25519.
@@ -97,7 +99,7 @@ cmake -S . -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/linux --parallel
 ctest --test-dir build/linux --output-on-failure
 bash scripts/Build-CyHubInstaller.sh build/linux build/tools/cyinstall-linux-x64/cyinstall \
-  dist/cyinstaller/0.4.2/linux
+  dist/cyinstaller/0.4.3/linux
 ```
 
 Utilise ensemble le moteur Linux vérifié et son interface. Définis `CYINSTALLER_SOURCES` si ses sources de licences sont ailleurs. Ne fournis un précédent `update.json` que pour une release compatible en mode GitHub.
@@ -116,6 +118,7 @@ Les composants intégrés conservent leurs licences. Le paquet distribue les not
 | [SDL3](https://github.com/libsdl-org/SDL) | zlib | Fenêtre, entrées et moteur de rendu. |
 | [CyMCPSDK](https://github.com/MrMybal/CyMCPSDK), [nlohmann/json](https://github.com/nlohmann/json) et [cpp-httplib](https://github.com/yhirose/cpp-httplib) | MIT | Catalogue JSON, transport HTTPS et serveur MCP. |
 | [libcurl](https://curl.se/libcurl/) | curl | Client HTTPS utilisé par CyMCPSDK. |
+| [QuickJS-NG](https://github.com/quickjs-ng/quickjs) / [CyInsightLib](https://github.com/MrMybal/CyInsightLib) | MIT | Code Mode embarqué / runtime de profilage partagé, optionnels. |
 | [CyInstaller](https://github.com/MrMybal/CyInstaller) | MIT | Installation de CyHub, mises à jour vérifiées et retour arrière. |
 | [miniz](https://github.com/richgel999/miniz) et [PicoSHA2](https://github.com/okdshin/PicoSHA2) | MIT | Extraction ZIP et vérification SHA-256 sous Windows. |
 | [CyDoc 0.2.0](https://github.com/MrMybal/CyDoc/tree/9837f81) | MIT | Manuel HTML bilingue hors ligne, schémas et graphe des parcours. |

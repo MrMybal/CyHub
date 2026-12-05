@@ -7,7 +7,7 @@ parent: overview
 order: 5
 previous: updates
 next: troubleshooting
-sourceRevision: 10
+sourceRevision: 12
 ---
 
 ## Connecter un client MCP {#connect}
@@ -21,16 +21,26 @@ Choisis une connexion :
 | stdio | Chemin absolu vers `CyHubMCP.exe` sous Windows ou `CyHubMCP` sous Linux, dans le paquet CyHub. | Le client lance son propre processus serveur. |
 | HTTP local | Adresse affichée dans **Paramètres → MCP local**. Ajoute un jeton Bearer si le profil choisi le demande. | Garde l’application de bureau CyHub ouverte. |
 
-Enregistre la connexion dans ton client et demande `list_projects` avec `{ "query": "CyDoc" }`. **Résultat attendu :** une liste de projets contenant CyDoc. Utilise l’identifiant renvoyé dans les appels suivants. Si la connexion échoue, consulte le [dépannage MCP](doc:troubleshooting#mcp).
+Enregistre la connexion dans ton client. Demande `cy_tools_search` avec `{"view":"categories"}`, puis cherche `{"category":"projects"}`. Charge le schéma choisi avec `cy_tools_describe` et appelle `cy_tools_call` avec `{"name":"projects.list","arguments":{"query":"CyDoc"}}`. **Résultat attendu :** une liste de projets contenant CyDoc. Utilise l’identifiant renvoyé dans les appels suivants. Si la connexion échoue, consulte le [dépannage MCP](doc:troubleshooting#mcp).
 
-Le serveur utilise [CyMCPSDK 0.7.5](https://github.com/MrMybal/CyMCPSDK/commit/35d2d4fd85982d3d0ba278594e85fa37f325b4f2).
+Le serveur utilise [CyMCPSDK 0.8.0](https://github.com/MrMybal/CyMCPSDK/commit/721df76c33e49d7d7b05bb55dc388e2b2207184b). Ses outils de découverte, d’appel, de ressources et de JavaScript embarqué évitent d’inclure les schémas applicatifs dans la liste initiale. La catégorie `projects` contient deux fonctions et `skills` en contient quatre :
 
-- `list_projects` : projets, catégories, installations détectées, versions connues et identifiants des skills.
-- `check_project_update` : informations de mise à jour CyInstaller, comparaison de commits Git ou publication GitHub selon le projet.
-- `list_project_skills` : identifiants des projets ayant un guide.
-- `get_project_skill` : guide Markdown du projet sélectionné.
+- `projects.list` : projets, catégories, installations détectées, versions connues et identifiants des skills.
+- `projects.check_update` : informations de mise à jour CyInstaller, comparaison de commits Git ou publication GitHub selon le projet.
+- `skills.list` : identifiants des projets ayant un guide.
+- `skills.read` : guide Markdown du projet sélectionné.
 
-Utilise les identifiants renvoyés par les outils de liste pour vérifier une version ou lire un skill. Les outils sont en lecture seule. CyHub expose aussi `search_skills` et `get_skill` aux clients qui importent des skills.
+Utilise les identifiants renvoyés par les outils de liste pour vérifier une version ou lire un skill. Les outils sont en lecture seule. `skills.search` et `skills.get` permettent d’importer des skills. Le connecteur CyMCPHub généré utilise `--legacy-tools` pour conserver les six anciens noms MCP natifs, dont `search_skills` et `get_skill`.
+
+## Filtrer un résultat et poursuivre la lecture {#grep}
+
+Ajoute `"grep":{"text":"id","limit":1,"context_lines":1}` à une requête `cy_tools_call` pour `skills.list`. **Résultat attendu :** une ligne correspondante avec son contexte et l’URI d’un résultat privé conservé. Pour la page suivante, utilise `cy_resources_grep` avec ce `resource.uri`, `cursor:nextCursor` et les mêmes options. Poursuis la lecture du résultat sans rappeler la fonction d’origine. Le SDK filtre sans programme externe ; les résultats privés expirent.
+
+## Documentation et Code Mode embarqué {#optional}
+
+Code Mode et l’index documentaire sont activés par défaut dans CyHub 0.4.3. Les deux exécutables peuvent lire un éventuel `mcp.json` placé à côté de l’application ; définis `"documentation":{"enabled":false}` pour désactiver l’index. Découvre les liens du guide IA et du manuel avec `cy_tools_search({"view":"documentation"})`. Seules les métadonnées sont listées. Lis explicitement le guide enregistré `cyhub://documentation/ai` ou les données complètes du manuel `cyhub://documentation/manual` avec `cy_resources_read`. Suis les liens des morceaux pour les grands documents. Les liens CyDoc ouvrent le lecteur hors ligne et n’impliquent aucun téléchargement MCP. Les entrées personnalisées peuvent décrire Markdown, HTML, PDF, OpenAPI ou d’autres formats.
+
+Les binaires distribués incluent l’interpréteur et activent `cy_tools_execute` par défaut. Définis `"code_mode":false` dans `mcp.json` pour utiliser les cinq outils du gateway. `cy_tools_execute` enchaîne les appels dans CyHub et ne renvoie que la valeur finale sélectionnée. Exemple : `const items = await tools.call('skills.search',{query:'CyHub'}); const guide = await tools.call('skills.get',{skill_id:items.items[0].id}); return {id:guide.id,characters:guide.content.length};`. Aucun Node.js ni processus auxiliaire n’est nécessaire. Un binaire sans interpréteur refuse explicitement l’activation ; les cinq outils par défaut restent disponibles. Les clients CLI externes utilisent leur configuration MCP native. Le mode d’outils anciens et Code Mode ne peuvent pas être activés ensemble.
 
 ## HTTP local et profils d’accès {#local}
 
@@ -66,7 +76,7 @@ Si CyMCPHub est déjà ouvert, quitte-le depuis la zone de notification et rouvr
 ## Comprendre les connexions {#connections}
 
 ```diagram
-{"type":"sequence","title":"Lire le guide d’un projet via CyHub","description":"Le client lit le catalogue et un guide fourni par CyHub. La connexion aux outils du projet constitue une étape séparée, décrite dans ce guide.","actors":[{"id":"client","label":"Client MCP"},{"id":"hub","label":"Serveur CyHub"},{"id":"project","label":"Serveur du projet"}],"messages":[{"from":"client","to":"hub","label":"list_project_skills"},{"from":"hub","to":"client","label":"Identifiants des projets","reply":true},{"from":"client","to":"hub","label":"get_project_skill(id)"},{"from":"hub","to":"client","label":"Guide Markdown","reply":true},{"from":"client","to":"project","label":"Connexion selon le guide"}]}
+{"type":"sequence","title":"Lire le guide d’un projet via CyHub","description":"Le client lit le catalogue et un guide fourni par CyHub. La connexion aux outils du projet constitue une étape séparée, décrite dans ce guide.","actors":[{"id":"client","label":"Client MCP"},{"id":"hub","label":"Serveur CyHub"},{"id":"project","label":"Serveur du projet"}],"messages":[{"from":"client","to":"hub","label":"cy_tools_call: skills.list"},{"from":"hub","to":"client","label":"Identifiants des projets","reply":true},{"from":"client","to":"hub","label":"cy_tools_call: skills.read(id)"},{"from":"hub","to":"client","label":"Guide Markdown","reply":true},{"from":"client","to":"project","label":"Connexion selon le guide"}]}
 ```
 
 ## Partager les modèles IA avec CyModelHub {#modelhub}

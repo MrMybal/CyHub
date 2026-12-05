@@ -35,6 +35,6 @@ Json companion_mcp_config(const fs::path& cyhub_directory) {
 #else
     auto exe = cyhub_directory / "CyHubMCP";
 #endif
-    return {{"mcpServers", {{"CyHub", {{"command", cymcp::path_utf8(exe)}, {"args", Json::array()}}}}}};
+    return {{"mcpServers", {{"CyHub", {{"command", cymcp::path_utf8(exe)}, {"args", {"--legacy-tools"}}}}}}};
 }
 }

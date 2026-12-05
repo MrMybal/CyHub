@@ -75,7 +75,7 @@ if ((Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).signing.mode -n
 & $engine manifest validate $manifest
 if ($LASTEXITCODE) { throw 'Invalid CyHub CyInstaller manifest.' }
 $arguments = @('release', '--manifest', $manifest, '--changelog', (Join-Path $repo 'CHANGELOG.md'),
-    '--app-dir', $app, '--version', $Version, '--out', $output, '--platform', 'win-x64', '--no-websetup')
+    '--app-dir', $app, '--version', $Version, '--out', $output, '--platform', 'win-x64')
 if ($Previous) {
     $arguments += @('--previous', (Resolve-Path -LiteralPath $Previous).Path)
 }

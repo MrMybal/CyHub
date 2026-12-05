@@ -7,7 +7,7 @@ parent: overview
 order: 2
 previous: quickstart
 next: catalog
-revision: 12
+revision: 13
 ---
 
 ## Launch CyHub {#launch}
@@ -27,8 +27,8 @@ The app uses the [Microsoft Visual C++ x64 runtime](https://learn.microsoft.com/
 Make the downloaded setup executable, then run it from a terminal:
 
 ```sh
-chmod +x CyHub-0.4.2-linux-x64-setup.run
-./CyHub-0.4.2-linux-x64-setup.run
+chmod +x CyHub-0.4.3-linux-x64-setup.run
+./CyHub-0.4.3-linux-x64-setup.run
 ```
 
 CyInstaller defaults to your user account and adds CyHub to the application menu. Open it there. Use the exact filename of your download if it differs. The Windows tray and CyHub Updater service described below apply to Windows.
@@ -49,6 +49,8 @@ Run `Uninstall-CyHubService.ps1` as administrator to remove the service. The app
 
 ## Update CyHub itself {#upgrade}
 
+An existing GitHub-mode CyHub 0.4.2 installation can update normally to 0.4.3 through CyInstaller, retaining its registered directory and user data.
+
 1. Click **Check CyHub** below the version in the sidebar. CyInstaller checks the verified release metadata.
 2. Click **Update CyHub** to open CyInstaller. It verifies, installs and relaunches the app after you accept.
 3. CyHub confirms its restart after initialization. CyInstaller can offer a rollback after failed starts.
@@ -67,7 +69,7 @@ The corrected 0.4.2 packages reuse the same application binaries and version. A 
 
 ## Portable copies {#portable}
 
-Extract the complete `CyHub-0.4.2-win-x64-portable.zip` or `CyHub-0.4.2-linux-x64-portable.zip` into its own folder. Launch `CyHub.exe` on Windows or `CyHub` on Linux. Keep `_cyinstall/` and `CyInstallerUpdate` with the app. These files and the portable receipt are supplied by the archive.
+Extract the complete `CyHub-0.4.3-win-x64-portable.zip` or `CyHub-0.4.3-linux-x64-portable.zip` into its own folder. Launch `CyHub.exe` on Windows or `CyHub` on Linux. Keep `_cyinstall/` and `CyInstallerUpdate` with the app. These files and the portable receipt are supplied by the archive.
 
 Settings live in `UserData/config`; downloads, Git sources and managed project data live in `UserData/data`. The copy uses its own updater and keeps these folders during updates and rollback. You can move the complete folder before or after an update. Another portable copy and an installed CyHub keep their own settings. Windows sign-in registration is reserved for installed copies.
 
@@ -78,14 +80,14 @@ Use **Check CyHub** and **Update CyHub**, or the bundled **CyInstallerUpdate**, 
 On Ubuntu 24.04 x64 or a compatible system, install the downloaded local package:
 
 ```sh
-sudo apt install ./CyHub-0.4.2-linux-x64.deb
+sudo apt install ./CyHub-0.4.3-linux-x64.deb
 ```
 
 No publisher APT repository is added. CyHub checks and downloads updates through its own CyInstaller engine; applying a package update uses APT on the verified local `.deb` and requests administrator rights. A `.run` installation keeps its existing CyInstaller installation format.
 
 ## GitHub mode and older trust policies {#github-mode}
 
-CyHub 0.4.2 uses CyInstaller's **GitHub mode**: the configured public repository, HTTPS and SHA-256 checks provide the distribution checks. This release has no publisher signature or signing key. Catalog applications retain their publishers' individual trust policies.
+CyHub 0.4.3 uses CyInstaller's **GitHub mode**: the configured public repository, HTTPS and SHA-256 checks provide the distribution checks. This release has no publisher signature or signing key. Catalog applications retain their publishers' individual trust policies.
 
 The preview follows the **beta** channel. Installed settings remain in the existing Windows AppData folders or Linux XDG data folder. Updating does not move them into a portable profile.
 

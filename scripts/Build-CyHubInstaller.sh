@@ -68,7 +68,7 @@ else
 fi
 "$engine" manifest validate "$manifest"
 args=(release --manifest "$manifest" --changelog "$repo/CHANGELOG.md"
-      --app-dir "$app" --version "$version" --out "$stage/output" --platform linux-x64 --no-websetup)
+      --app-dir "$app" --version "$version" --out "$stage/output" --platform linux-x64)
 if (( $# == 3 )); then
     args+=(--previous "$(realpath -e -- "$3")")
 fi
